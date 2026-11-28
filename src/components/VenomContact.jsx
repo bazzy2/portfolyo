@@ -188,7 +188,9 @@ export default function VenomContact({ copy, theme }) {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sender, setSender] = useState('');
   const [message, setMessage] = useState('');
+  const [sendStatus, setSendStatus] = useState('idle'); // idle | sending | sent | error
 
   const stateRef = useRef({
     mouseX: 0,
@@ -520,9 +522,35 @@ export default function VenomContact({ copy, theme }) {
     }
   };
 
-  const mailtoHref = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
-    'Portfolyo İletişim — Barış Kıymetli'
-  )}&body=${encodeURIComponent(message)}`;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!message.trim() || sendStatus === 'sending') return;
+    setSendStatus('sending');
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          sender: sender.trim() || 'Anonim Ziyaretçi',
+          message: message.trim(),
+          _subject: 'bariskiymetli.com — Yeni Portfolyo Mesajı',
+          _captcha: 'false',
+          _template: 'table',
+        }),
+      });
+      if (!res.ok) throw new Error('Send failed');
+      setSendStatus('sent');
+      setSender('');
+      setMessage('');
+      setTimeout(() => setSendStatus('idle'), 4000);
+    } catch {
+      setSendStatus('error');
+      setTimeout(() => setSendStatus('idle'), 3500);
+    }
+  };
 
   return (
     <section id="contact" className="contact-section">
@@ -551,19 +579,39 @@ export default function VenomContact({ copy, theme }) {
 
         {drawerOpen && (
           <div className="contact-drawer" ref={drawerRef}>
-            <div>
+            <form onSubmit={handleSubmit}>
               <div className="speech-bubble">{copy.bubbleQuestion}</div>
+              <input
+                type="text"
+                className="speech-input"
+                placeholder={copy.senderPlaceholder}
+                value={sender}
+                onChange={(e) => setSender(e.target.value)}
+              />
               <textarea
                 className="speech-reply"
                 placeholder={copy.bubblePlaceholder}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                required
               />
-              <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <a href={mailtoHref} className="editorial-link">
-                  <span>{copy.writeNow}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
+              <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <button
+                  type="submit"
+                  className="editorial-link"
+                  disabled={sendStatus === 'sending'}
+                >
+                  <span>
+                    {sendStatus === 'sending'
+                      ? copy.sending
+                      : sendStatus === 'sent'
+                        ? copy.sent
+                        : sendStatus === 'error'
+                          ? copy.sendError
+                          : copy.writeNow}
+                  </span>
+                  {sendStatus === 'idle' && <span aria-hidden="true">↗</span>}
+                </button>
                 <button
                   type="button"
                   className="text-ctrl"
@@ -572,7 +620,7 @@ export default function VenomContact({ copy, theme }) {
                   {copy.closeDrawer} ×
                 </button>
               </div>
-            </div>
+            </form>
 
             <div className="contact-links-col">
               <div>
