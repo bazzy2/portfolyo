@@ -1049,6 +1049,9 @@ button {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .venom-webgl {
@@ -1077,6 +1080,12 @@ button {
   justify-content: center;
   gap: 10px;
   will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.venom-btn--fallback {
+  background: #0a0a0c;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
 }
 
 .contact-drawer {

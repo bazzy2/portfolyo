@@ -12,7 +12,11 @@ void main() {
 `;
 
 const FRAG_SRC = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 
 uniform vec2 u_res;
 uniform float u_time;
@@ -188,7 +192,9 @@ export default function VenomContact({ copy, theme }) {
   const arenaRef = useRef(null);
   const canvasRef = useRef(null);
   const btnRef = useRef(null);
+  const drawerRef = useRef(null);
 
+  const [webglReady, setWebglReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState('');
@@ -226,7 +232,9 @@ export default function VenomContact({ copy, theme }) {
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
     gl.useProgram(prog);
+    setWebglReady(true);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -273,19 +281,44 @@ export default function VenomContact({ copy, theme }) {
     resize();
     window.addEventListener('resize', resize);
 
-    const onPointerMove = (e) => {
+    const updatePoint = (clientX, clientY) => {
       const rect = arena.getBoundingClientRect();
-      stateRef.current.mouseX = e.clientX - rect.left;
-      stateRef.current.mouseY = e.clientY - rect.top;
+      stateRef.current.mouseX = clientX - rect.left;
+      stateRef.current.mouseY = clientY - rect.top;
       stateRef.current.inside = true;
     };
 
+    const onPointerMove = (e) => updatePoint(e.clientX, e.clientY);
+    const onPointerDown = (e) => updatePoint(e.clientX, e.clientY);
     const onPointerLeave = () => {
       stateRef.current.inside = false;
     };
 
+    const onTouchStart = (e) => {
+      if (e.touches && e.touches[0]) {
+        updatePoint(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+
+    const onTouchMove = (e) => {
+      if (e.touches && e.touches[0]) {
+        updatePoint(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+
+    const onTouchEnd = () => {
+      setTimeout(() => {
+        stateRef.current.inside = false;
+      }, 260);
+    };
+
     arena.addEventListener('pointermove', onPointerMove);
+    arena.addEventListener('pointerdown', onPointerDown);
     arena.addEventListener('pointerleave', onPointerLeave);
+    arena.addEventListener('pointercancel', onPointerLeave);
+    arena.addEventListener('touchstart', onTouchStart, { passive: true });
+    arena.addEventListener('touchmove', onTouchMove, { passive: true });
+    arena.addEventListener('touchend', onTouchEnd, { passive: true });
 
     let rafId = null;
 
@@ -451,7 +484,12 @@ export default function VenomContact({ copy, theme }) {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       arena.removeEventListener('pointermove', onPointerMove);
+      arena.removeEventListener('pointerdown', onPointerDown);
       arena.removeEventListener('pointerleave', onPointerLeave);
+      arena.removeEventListener('pointercancel', onPointerLeave);
+      arena.removeEventListener('touchstart', onTouchStart);
+      arena.removeEventListener('touchmove', onTouchMove);
+      arena.removeEventListener('touchend', onTouchEnd);
     };
   }, []);
 
@@ -474,7 +512,15 @@ export default function VenomContact({ copy, theme }) {
         });
       }
     }
-    setDrawerOpen((open) => !open);
+    setDrawerOpen((open) => {
+      const next = !open;
+      if (next) {
+        setTimeout(() => {
+          drawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 80);
+      }
+      return next;
+    });
   };
 
   const handleCopyEmail = async () => {
@@ -507,7 +553,7 @@ export default function VenomContact({ copy, theme }) {
           <button
             ref={btnRef}
             type="button"
-            className="venom-btn"
+            className={`venom-btn ${webglReady ? 'venom-btn--webgl' : 'venom-btn--fallback'}`}
             onClick={handleButtonClick}
             aria-expanded={drawerOpen}
           >
@@ -517,7 +563,7 @@ export default function VenomContact({ copy, theme }) {
         </div>
 
         {drawerOpen && (
-          <div className="contact-drawer">
+          <div className="contact-drawer" ref={drawerRef}>
             <div>
               <div className="speech-bubble">{copy.bubbleQuestion}</div>
               <textarea
