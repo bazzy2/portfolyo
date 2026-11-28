@@ -7,54 +7,56 @@ export const CONTACT = {
 
 export const CONTENT = {
   tr: {
-    brandRole: 'Web Tasarımı & Kodlama',
-    overture: {
-      subtitle: 'BARIŞ KIYMETLİ',
-      enter: 'Giriş',
-      skipHint: '',
-    },
     nav: {
       menu: 'Menü',
       close: 'Kapat',
-      indexLabel: 'Menü',
-      metaRight: 'Burdur, TR',
       items: [
-        { id: 'hero', label: 'Ana Sayfa', sub: '' },
-        { id: 'work', label: 'Projeler', sub: '' },
-        { id: 'about', label: 'Hakkımda', sub: '' },
-        { id: 'contact', label: 'İletişim', sub: '' },
+        { id: 'hero', label: 'Ana Sayfa' },
+        { id: 'work', label: 'Projeler' },
+        { id: 'about', label: 'Hakkımda' },
+        { id: 'contact', label: 'İletişim' },
       ],
     },
     hero: {
-      line1: 'Alan aç.',
-      line2: 'İz bırak.',
-      subtitle: 'Web Tasarımı & Kodlama — MAKÜ Bucak Emin Gülmez Teknik Bilimler MYO',
-      meta: [
-        { label: 'Konum', value: 'Burdur, Türkiye' },
-        { label: 'Diller', value: 'Türkçe · English B2/C1' },
-        { label: 'Durum', value: 'Müsait / Freelance', available: true },
-      ],
-      scrollHint: 'Aşağı kaydır',
+      headline: 'Sade, işlevsel ve akılda kalıcı web arayüzleri tasarlayıp kodluyorum.',
+      intro:
+        'Ben Barış Kıymetli. Burdur’da Web Tasarımı ve Kodlama eğitimi alıyor, Figma’da tasarladığım arayüzleri temiz ve hızlı frontend koduyla hayata geçiriyorum.',
+      portraitAlt: 'Barış Kıymetli portre çizimi',
+      ctaWork: 'Seçili işler',
+      ctaContact: 'İletişime geç',
     },
     kinetic: {
       phrases: [
         'Kopya şablonların ötesinde.',
-        'Cesur arayüzler.',
-        'Akılda kalıcı deneyim.',
+        'Gereksiz süsten arınmış.',
+        'Net, hızlı ve akılda kalıcı.',
       ],
-      studioLabel: 'Barış Kıymetli',
-      manifesto:
-        'Kopya şablonların ve tekrar eden trendlerin ötesinde; kendi görsel dilimi var eden, cesur ve akılda kalıcı dijital deneyimler üretiyorum.',
-      cta: 'Projeler',
     },
     work: {
       title: 'Projeler',
-      openNotes: 'İncele',
+      openNotes: 'Kitabı aç',
       closeNotes: 'Kapat',
       items: [
         {
-          id: 'yoresepeti',
+          id: 'kbdmousepad',
           index: '01',
+          title: 'KbdMousePad',
+          subtitle: '1000Hz Klavye & Mouse → Xbox 360 Kontrolcü',
+          year: '2026',
+          role: 'Masaüstü Uygulama · C#',
+          stack: ['C#', 'Raw Input', '1000Hz', 'Virtual Controller'],
+          linkLabel: 'GitHub Repo ↗',
+          url: 'https://github.com/bazzy2/KbdMousePad',
+          summary:
+            'Klavye ve mouse girdilerini 1000Hz yüksek yoklama hızıyla sanal Xbox 360 kontrolcüsüne dönüştüren modern, reWASD tarzı masaüstü haritalama aracı.',
+          notes: [
+            'Windows Raw Input API ile gecikmesiz mouse-to-right-joystick dönüşümü ve hassas ölü bölge (deadzone) ayarı geliştirildi.',
+            'Sade arayüzü ve düşük CPU yüküyle oyun içi anlık tepki verecek şekilde C# ile mimarisi kuruldu.',
+          ],
+        },
+        {
+          id: 'yoresepeti',
+          index: '02',
           title: 'YöreSepeti',
           subtitle: 'Mobil E-Ticaret UI/UX — Figma',
           year: '2026',
@@ -71,7 +73,7 @@ export const CONTENT = {
         },
         {
           id: 'terminal-valor',
-          index: '02',
+          index: '03',
           title: 'Oyun İçi Web Arayüzleri',
           subtitle: 'Terminal Valor — Frontend & UI',
           year: '2026',
@@ -90,27 +92,33 @@ export const CONTENT = {
     },
     about: {
       title: 'Hakkımda',
-      portraitAlt: 'Barış Kıymetli',
-      bio: 'Burdur merkezli Web Tasarımcısı & Frontend Geliştirici. Kendi görsel dilimi kuran, temiz kodla desteklenen modern web arayüzleri üretiyorum.',
-      blocks: [
+      bio:
+        'Mehmet Akif Ersoy Üniversitesi’nde Web Tasarımı ve Kodlama öğrencisiyim. Sosyal medya ve marka görsellerinden modern web arayüzlerine kadar her işte temiz hiyerarşi, güçlü tipografi ve yüksek okunabilirliğe odaklanıyorum.',
+      rows: [
         {
-          label: 'Eğitim',
-          items: [
-            'MAKÜ Bucak Emin Gülmez Teknik Bilimler MYO',
-            'Web Tasarımı ve Kodlama',
-          ],
+          num: '01',
+          label: 'Eğitim & Konum',
+          value: 'MAKÜ Bucak Emin Gülmez Teknik Bilimler MYO — Web Tasarımı ve Kodlama · Burdur, Türkiye',
         },
         {
-          label: 'Tasarım',
-          items: ['Figma', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe XD'],
+          num: '02',
+          label: 'Odak & Çalışma Alanları',
+          value: 'UI/UX Arayüz Tasarımı, Frontend Geliştirme, Marka Kimliği, Sosyal Medya Tasarımı',
         },
         {
-          label: 'Kodlama',
-          items: ['HTML5', 'CSS3 / Modern CSS', 'JavaScript', 'React', 'jQuery', 'Responsive Tasarım'],
+          num: '03',
+          label: 'Tasarım Araçları',
+          value: 'Figma, Adobe Photoshop, Adobe Illustrator, Adobe XD',
         },
         {
-          label: 'İlgi Alanları',
-          items: ['Arayüz Tasarımı', 'Marka Kimliği', 'Sosyal Medya Tasarımı'],
+          num: '04',
+          label: 'Frontend & Kodlama',
+          value: 'HTML5, CSS3 / Modern CSS, JavaScript, React, jQuery, C#, Responsive Tasarım',
+        },
+        {
+          num: '05',
+          label: 'Diller & Durum',
+          value: 'Türkçe (Ana Dil) · English B2/C1 — Freelance’e açık',
         },
       ],
     },
@@ -118,7 +126,6 @@ export const CONTENT = {
       leadMuted: 'Aklında bir proje mi var?',
       leadBold: 'Birlikte çalışalım.',
       buttonLabel: 'İletişime Geç',
-      buttonPullLabel: 'İletişime Geç',
       bubbleQuestion: 'Aklında ne var?',
       senderPlaceholder: 'E-posta adresin veya adın',
       bubblePlaceholder: 'Kısa bir mesaj yazabilirsin...',
@@ -131,61 +138,61 @@ export const CONTENT = {
       closeDrawer: 'Kapat',
     },
     footer: {
-      replay: 'Girişi Tekrar Oynat',
-      location: 'Burdur, Türkiye',
       copyright: '© 2026 Barış Kıymetli',
     },
   },
 
   en: {
-    brandRole: 'Web Design & Code',
-    overture: {
-      subtitle: 'BARIŞ KIYMETLİ',
-      enter: 'Enter',
-      skipHint: '',
-    },
     nav: {
       menu: 'Menu',
       close: 'Close',
-      indexLabel: 'Menu',
-      metaRight: 'Burdur, TR',
       items: [
-        { id: 'hero', label: 'Home', sub: '' },
-        { id: 'work', label: 'Work', sub: '' },
-        { id: 'about', label: 'About', sub: '' },
-        { id: 'contact', label: 'Contact', sub: '' },
+        { id: 'hero', label: 'Home' },
+        { id: 'work', label: 'Work' },
+        { id: 'about', label: 'About' },
+        { id: 'contact', label: 'Contact' },
       ],
     },
     hero: {
-      line1: 'Make space.',
-      line2: 'Leave a mark.',
-      subtitle: 'Web Design & Coding — MAKÜ Bucak Emin Gülmez Vocational School',
-      meta: [
-        { label: 'Location', value: 'Burdur, Turkey' },
-        { label: 'Languages', value: 'Turkish · English B2/C1' },
-        { label: 'Status', value: 'Available / Freelance', available: true },
-      ],
-      scrollHint: 'Scroll',
+      headline: 'Designing and coding clear, functional, memorable web interfaces.',
+      intro:
+        'I’m Barış Kıymetli, a Web Design & Coding student in Burdur, Turkey. I turn Figma interface concepts into clean, fast frontend code.',
+      portraitAlt: 'Barış Kıymetli portrait drawing',
+      ctaWork: 'Selected work',
+      ctaContact: 'Get in touch',
     },
     kinetic: {
       phrases: [
         'Beyond copycat templates.',
-        'Bold interfaces.',
-        'Memorable craft.',
+        'Stripped of unnecessary noise.',
+        'Clear, fast, and memorable.',
       ],
-      studioLabel: 'Barış Kıymetli',
-      manifesto:
-        'Beyond copycat templates and repetitive trends, I build bold and memorable digital experiences with a visual language of my own.',
-      cta: 'Work',
     },
     work: {
-      title: 'Work',
-      openNotes: 'Details',
+      title: 'Projects',
+      openNotes: 'Open book',
       closeNotes: 'Close',
       items: [
         {
-          id: 'yoresepeti',
+          id: 'kbdmousepad',
           index: '01',
+          title: 'KbdMousePad',
+          subtitle: '1000Hz Keyboard & Mouse → Virtual Xbox 360 Controller',
+          year: '2026',
+          role: 'Desktop App · C#',
+          stack: ['C#', 'Raw Input', '1000Hz', 'Virtual Controller'],
+          linkLabel: 'GitHub Repo ↗',
+          url: 'https://github.com/bazzy2/KbdMousePad',
+          summary:
+            'Modern 1000Hz reWASD-style desktop mapper translating keyboard and Raw Input mouse motion into a virtual Xbox 360 controller.',
+          notes: [
+            'Built with Windows Raw Input API for low-latency mouse-to-right-joystick translation and tunable response curves.',
+            'Engineered in C# with a lean interface and minimal CPU footprint for responsive gameplay.',
+          ],
+        },
+        {
+          id: 'yoresepeti',
+          index: '02',
           title: 'YöreSepeti',
           subtitle: 'Mobile E-Commerce UI/UX — Figma',
           year: '2026',
@@ -202,7 +209,7 @@ export const CONTENT = {
         },
         {
           id: 'terminal-valor',
-          index: '02',
+          index: '03',
           title: 'In-Game Web Interfaces',
           subtitle: 'Terminal Valor — Frontend & UI',
           year: '2026',
@@ -221,35 +228,40 @@ export const CONTENT = {
     },
     about: {
       title: 'About',
-      portraitAlt: 'Barış Kıymetli',
-      bio: 'Web Designer & Frontend Developer based in Burdur, Turkey. Building bold, clean web interfaces with a visual language of my own.',
-      blocks: [
+      bio:
+        'Web Design & Coding student at Mehmet Akif Ersoy University. Across social visuals and modern web interfaces, I focus on clear hierarchy, strong typography, and effortless readability.',
+      rows: [
         {
-          label: 'Education',
-          items: [
-            'MAKÜ Bucak Emin Gülmez Vocational School',
-            'Web Design & Coding',
-          ],
+          num: '01',
+          label: 'Education & Base',
+          value: 'MAKÜ Bucak Emin Gülmez Vocational School — Web Design & Coding · Burdur, Turkey',
         },
         {
-          label: 'Design',
-          items: ['Figma', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe XD'],
+          num: '02',
+          label: 'Focus & Disciplines',
+          value: 'UI/UX Interface Design, Frontend Development, Brand Identity, Social Media Design',
         },
         {
-          label: 'Code',
-          items: ['HTML5', 'CSS3 / Modern CSS', 'JavaScript', 'React', 'jQuery', 'Responsive Design'],
+          num: '03',
+          label: 'Design Tools',
+          value: 'Figma, Adobe Photoshop, Adobe Illustrator, Adobe XD',
         },
         {
-          label: 'Focus',
-          items: ['Interface Design', 'Brand Identity', 'Social Media Design'],
+          num: '04',
+          label: 'Frontend & Engineering',
+          value: 'HTML5, CSS3 / Modern CSS, JavaScript, React, jQuery, C#, Responsive Design',
+        },
+        {
+          num: '05',
+          label: 'Languages & Status',
+          value: 'Turkish (Native) · English B2/C1 — Open for freelance',
         },
       ],
     },
     contact: {
       leadMuted: 'Have a project in mind?',
-      leadBold: 'Let\'s work together.',
+      leadBold: 'Let’s work together.',
       buttonLabel: 'Get in Touch',
-      buttonPullLabel: 'Get in Touch',
       bubbleQuestion: 'Something on your mind?',
       senderPlaceholder: 'Your email or name',
       bubblePlaceholder: 'Write a quick note...',
@@ -262,8 +274,6 @@ export const CONTENT = {
       closeDrawer: 'Close',
     },
     footer: {
-      replay: 'Replay Intro',
-      location: 'Burdur, Turkey',
       copyright: '© 2026 Barış Kıymetli',
     },
   },

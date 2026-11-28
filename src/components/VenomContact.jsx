@@ -577,93 +577,111 @@ export default function VenomContact({ copy, theme }) {
           </button>
         </div>
 
-        {drawerOpen && (
-          <div className="contact-drawer" ref={drawerRef}>
-            <form onSubmit={handleSubmit}>
-              <div className="speech-bubble">{copy.bubbleQuestion}</div>
-              <input
-                type="text"
-                className="speech-input"
-                placeholder={copy.senderPlaceholder}
-                value={sender}
-                onChange={(e) => setSender(e.target.value)}
-              />
-              <textarea
-                className="speech-reply"
-                placeholder={copy.bubblePlaceholder}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                required
-              />
-              <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <button
-                  type="submit"
-                  className="editorial-link"
-                  disabled={sendStatus === 'sending'}
-                >
-                  <span>
-                    {sendStatus === 'sending'
-                      ? copy.sending
-                      : sendStatus === 'sent'
-                        ? copy.sent
-                        : sendStatus === 'error'
-                          ? copy.sendError
-                          : copy.writeNow}
-                  </span>
-                  {sendStatus === 'idle' && <span aria-hidden="true">↗</span>}
-                </button>
-                <button
-                  type="button"
-                  className="text-ctrl"
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  {copy.closeDrawer} ×
-                </button>
-              </div>
-            </form>
-
-            <div className="contact-links-col">
-              <div>
-                <span className="kicker" style={{ display: 'block', marginBottom: 10 }}>
-                  E-posta
-                </span>
-                <div className="email-box">
-                  <span className="email-address">{CONTACT.email}</span>
-                  <button type="button" className="text-ctrl" onClick={handleCopyEmail}>
-                    {copied ? copy.copied : copy.copyEmail}
+        <div
+          className={`contact-drawer-shell ${drawerOpen ? 'contact-drawer-shell--open' : ''}`}
+          aria-hidden={!drawerOpen}
+          ref={drawerRef}
+        >
+          <div className="contact-drawer-inner">
+            <div className="contact-drawer">
+              <form onSubmit={handleSubmit}>
+                <div className="speech-bubble">{copy.bubbleQuestion}</div>
+                <input
+                  type="text"
+                  className="speech-input"
+                  placeholder={copy.senderPlaceholder}
+                  value={sender}
+                  onChange={(e) => setSender(e.target.value)}
+                  tabIndex={drawerOpen ? 0 : -1}
+                />
+                <textarea
+                  className="speech-reply"
+                  placeholder={copy.bubblePlaceholder}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  required
+                  tabIndex={drawerOpen ? 0 : -1}
+                />
+                <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <button
+                    type="submit"
+                    className="editorial-link"
+                    disabled={sendStatus === 'sending'}
+                    tabIndex={drawerOpen ? 0 : -1}
+                  >
+                    <span>
+                      {sendStatus === 'sending'
+                        ? copy.sending
+                        : sendStatus === 'sent'
+                          ? copy.sent
+                          : sendStatus === 'error'
+                            ? copy.sendError
+                            : copy.writeNow}
+                    </span>
+                    {sendStatus === 'idle' && <span aria-hidden="true">↗</span>}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-ctrl"
+                    onClick={() => setDrawerOpen(false)}
+                    tabIndex={drawerOpen ? 0 : -1}
+                  >
+                    {copy.closeDrawer} ×
                   </button>
                 </div>
-              </div>
+              </form>
 
-              <div className="social-row">
-                <a
-                  href={CONTACT.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-link"
-                >
-                  Instagram ↗
-                </a>
-                <a
-                  href={CONTACT.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-link"
-                >
-                  GitHub ↗
-                </a>
-                <a
-                  href={CONTACT.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="editorial-link"
-                >
-                  LinkedIn ↗
-                </a>
+              <div className="contact-links-col">
+                <div>
+                  <span className="kicker" style={{ display: 'block', marginBottom: 10 }}>
+                    E-posta
+                  </span>
+                  <div className="email-box">
+                    <span className="email-address">{CONTACT.email}</span>
+                    <button
+                      type="button"
+                      className="text-ctrl"
+                      onClick={handleCopyEmail}
+                      tabIndex={drawerOpen ? 0 : -1}
+                    >
+                      {copied ? copy.copied : copy.copyEmail}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="social-row">
+                  <a
+                    href={CONTACT.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link"
+                    tabIndex={drawerOpen ? 0 : -1}
+                  >
+                    Instagram ↗
+                  </a>
+                  <a
+                    href={CONTACT.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link"
+                    tabIndex={drawerOpen ? 0 : -1}
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    href={CONTACT.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link"
+                    tabIndex={drawerOpen ? 0 : -1}
+                  >
+                    LinkedIn ↗
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );
