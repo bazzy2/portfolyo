@@ -1065,11 +1065,11 @@ button {
 .venom-btn {
   position: relative;
   z-index: 4;
-  min-width: 236px;
-  height: 76px;
-  padding: 0 36px;
+  min-width: 214px;
+  height: 64px;
+  padding: 0 32px;
   border-radius: 999px;
-  background: transparent;
+  background: radial-gradient(120% 120% at 30% 25%, #191a20 0%, #070709 62%, #030305 100%);
   color: #f6f6f4;
   font-size: 15px;
   font-weight: 700;
@@ -1081,11 +1081,6 @@ button {
   gap: 10px;
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
-}
-
-.venom-btn--fallback {
-  background: #0a0a0c;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
 }
 
 .contact-drawer {

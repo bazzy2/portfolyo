@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTACT } from '../data/content';
 
-const MAX_BLOBS = 16;
-const MAX_STRANDS = 14;
+const MAX_BLOBS = 14;
+const MAX_STRANDS = 12;
 
 const VERT_SRC = `
 attribute vec2 a_pos;
@@ -11,6 +11,7 @@ void main() {
 }
 `;
 
+// All coordinates are scaled by 0.01 (1 unit = 100px) so mediump 16-bit mobile GPUs NEVER overflow!
 const FRAG_SRC = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -26,7 +27,6 @@ uniform vec2 u_mouse;
 uniform float u_pull;
 uniform float u_dark;
 uniform vec4 u_blobs[${MAX_BLOBS}];
-// Each strand: a = (x1, y1, x2, y2), b = (rStart, rMidPinch, rEnd, curveOffset)
 uniform vec4 u_strandA[${MAX_STRANDS}];
 uniform vec4 u_strandB[${MAX_STRANDS}];
 
@@ -41,22 +41,18 @@ float sdPill(vec2 p, vec2 halfSize) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
-// Fibrous, pinched, subtly curved Venom strand SDF (thick at roots, thin & taut in middle)
 float sdFibrousStrand(vec2 p, vec2 a, vec2 b, vec4 params) {
   vec2 ab = b - a;
   float lenSq = dot(ab, ab);
-  if (lenSq < 1.0) return 1000.0;
+  if (lenSq < 0.0004) return 10.0;
   float len = sqrt(lenSq);
   vec2 dir = ab / len;
   vec2 perp = vec2(-dir.y, dir.x);
 
   float t = clamp(dot(p - a, ab) / lenSq, 0.0, 1.0);
-
-  // Subtle organic sag / bow along the strand
   float bow = sin(t * 3.14159265) * params.w;
   vec2 spinePt = mix(a, b, t) + perp * bow;
 
-  // Pinch radius in the middle like real stretched viscous goo/sinew
   float pinch = sin(t * 3.14159265);
   float rBase = mix(params.x, params.z, t);
   float r = mix(rBase, params.y, pow(pinch, 0.72));
@@ -65,18 +61,17 @@ float sdFibrousStrand(vec2 p, vec2 a, vec2 b, vec4 params) {
 }
 
 float symbioteNoise(vec2 p, float t) {
-  vec2 q = p * 0.026;
+  vec2 q = p * 2.6;
   float n = sin(q.x * 2.1 + t * 1.9 + sin(q.y * 1.7 - t * 1.4)) * 0.5;
   n += sin(q.y * 2.9 - t * 2.3 + cos(q.x * 2.4 + t * 1.1)) * 0.35;
   n += cos((q.x + q.y) * 3.8 + t * 3.1) * 0.15;
   return n;
 }
 
-// Directional sinew/fiber micro-striations along pull axis
 float fiberRelief(vec2 p, vec2 pullDir, float t) {
   vec2 perp = vec2(-pullDir.y, pullDir.x);
-  float along = dot(p, pullDir) * 0.032;
-  float across = dot(p, perp) * 0.14;
+  float along = dot(p, pullDir) * 3.2;
+  float across = dot(p, perp) * 14.0;
   float fibers = sin(across + sin(along * 1.8 - t * 2.2) * 1.4) * 0.65;
   fibers += sin(across * 2.1 - t * 1.5 + cos(along * 2.6)) * 0.35;
   return fibers;
@@ -84,25 +79,23 @@ float fiberRelief(vec2 p, vec2 pullDir, float t) {
 
 float mapField(vec2 p) {
   vec2 bp = p - u_btn;
-  float ripple = symbioteNoise(bp, u_time) * (2.8 + u_pull * 3.5);
+  float ripple = symbioteNoise(bp, u_time) * (0.028 + u_pull * 0.035);
   float d = sdPill(bp, u_btnHalf) + ripple;
 
-  // Fuse dynamic blobs (perimeter lobes, cursor cling, droplets)
-  float kBlob = 20.0 + u_pull * 8.0;
+  float kBlob = 0.20 + u_pull * 0.08;
   for (int i = 0; i < ${MAX_BLOBS}; i++) {
     vec4 b = u_blobs[i];
-    if (b.z > 0.5) {
+    if (b.z > 0.005) {
       float db = length(p - b.xy) - b.z;
       d = smin(d, db, kBlob);
     }
   }
 
-  // Fuse thin fibrous Venom strands with tight k so individual sinewy strings stay distinct & sharp!
-  float kStrand = 11.0;
+  float kStrand = 0.11;
   for (int j = 0; j < ${MAX_STRANDS}; j++) {
     vec4 sa = u_strandA[j];
     vec4 sb = u_strandB[j];
-    if (sb.x > 0.2) {
+    if (sb.x > 0.002) {
       float ds = sdFibrousStrand(p, sa.xy, sa.zw, sb);
       d = smin(d, ds, kStrand);
     }
@@ -113,22 +106,22 @@ float mapField(vec2 p) {
 
 float getHeight(vec2 p, vec2 pullDir) {
   float d = mapField(p);
-  float edge = clamp(-d / 24.0, 0.0, 1.0);
+  float edge = clamp(-d / 0.24, 0.0, 1.0);
   float dome = sqrt(max(0.0, 1.0 - (1.0 - edge) * (1.0 - edge)));
   float fibers = fiberRelief(p - u_btn, pullDir, u_time) * (0.045 + u_pull * 0.035) * smoothstep(0.0, 0.4, edge);
   return dome + fibers;
 }
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
+  // Normalized units (1.0 = 100 CSS px) — completely safe on 16-bit mobile GPUs
+  vec2 p = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) * 0.01;
 
   float d = mapField(p);
 
-  // Soft 3D contact shadow under liquid & fibers
-  float dShadow = mapField(p - vec2(3.0, 10.0));
-  float shadowAlpha = smoothstep(20.0, -3.0, dShadow) * mix(0.22, 0.52, u_dark);
+  float dShadow = mapField(p - vec2(0.03, 0.10));
+  float shadowAlpha = smoothstep(0.20, -0.03, dShadow) * mix(0.22, 0.52, u_dark);
 
-  float alpha = smoothstep(1.15, -1.15, d);
+  float alpha = smoothstep(0.014, -0.014, d);
 
   if (alpha < 0.002) {
     if (shadowAlpha < 0.002) discard;
@@ -137,10 +130,9 @@ void main() {
   }
 
   vec2 toMouse = u_mouse - u_btn;
-  vec2 pullDir = length(toMouse) > 1.0 ? normalize(toMouse) : vec2(1.0, 0.0);
+  vec2 pullDir = length(toMouse) > 0.01 ? normalize(toMouse) : vec2(1.0, 0.0);
 
-  // Crisp 3D surface normal for both thick body and razor-thin fibrous strands
-  float eps = 1.6;
+  float eps = 0.016;
   float hL = getHeight(p - vec2(eps, 0.0), pullDir);
   float hR = getHeight(p + vec2(eps, 0.0), pullDir);
   float hU = getHeight(p - vec2(0.0, eps), pullDir);
@@ -155,9 +147,9 @@ void main() {
   vec3 H2 = normalize(L2 + V);
 
   float diff = max(dot(N, L1), 0.0);
-  float specSharp = pow(max(dot(N, H1), 0.0), 160.0);
+  float specSharp = pow(max(dot(N, H1), 0.0), 150.0);
   float specBroad = pow(max(dot(N, H1), 0.0), 28.0);
-  float specRim = pow(max(dot(N, H2), 0.0), 58.0);
+  float specRim = pow(max(dot(N, H2), 0.0), 56.0);
   float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
   vec3 baseCol = vec3(0.012, 0.013, 0.018);
@@ -194,7 +186,6 @@ export default function VenomContact({ copy, theme }) {
   const btnRef = useRef(null);
   const drawerRef = useRef(null);
 
-  const [webglReady, setWebglReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState('');
@@ -234,7 +225,6 @@ export default function VenomContact({ copy, theme }) {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
     gl.useProgram(prog);
-    setWebglReady(true);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -263,7 +253,7 @@ export default function VenomContact({ copy, theme }) {
 
     let width = 0;
     let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = 1;
     const blobData = new Float32Array(MAX_BLOBS * 4);
     const strandA = new Float32Array(MAX_STRANDS * 4);
     const strandB = new Float32Array(MAX_STRANDS * 4);
@@ -272,7 +262,8 @@ export default function VenomContact({ copy, theme }) {
       const rect = arena.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 768 ? 1.25 : 2;
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -309,7 +300,7 @@ export default function VenomContact({ copy, theme }) {
     const onTouchEnd = () => {
       setTimeout(() => {
         stateRef.current.inside = false;
-      }, 260);
+      }, 280);
     };
 
     arena.addEventListener('pointermove', onPointerMove);
@@ -331,12 +322,12 @@ export default function VenomContact({ copy, theme }) {
       const dx = st.inside ? st.mouseX - cx : 0;
       const dy = st.inside ? st.mouseY - cy : 0;
       const dist = Math.hypot(dx, dy);
-      const PULL_RADIUS = Math.min(390, Math.max(290, width * 0.42));
+      const PULL_RADIUS = Math.min(390, Math.max(250, width * 0.45));
 
       const targetPull = st.inside ? Math.max(0, 1 - dist / PULL_RADIUS) : 0;
       st.pull += (targetPull - st.pull) * 0.1;
 
-      const maxOffset = 46;
+      const maxOffset = 44;
       const pullFactor = st.pull * 0.34;
       const targetBtnX = st.inside ? Math.max(-maxOffset, Math.min(maxOffset, dx * pullFactor)) : 0;
       const targetBtnY = st.inside ? Math.max(-maxOffset, Math.min(maxOffset, dy * pullFactor)) : 0;
@@ -354,6 +345,9 @@ export default function VenomContact({ copy, theme }) {
         btnRef.current.style.transform = `translate3d(${st.btnX.toFixed(2)}px, ${st.btnY.toFixed(2)}px, 0) scale(${sc.toFixed(3)})`;
       }
 
+      // Scale factor from CSS px to shader normalized units (devicePx * 0.01)
+      const S = dpr * 0.01;
+
       blobData.fill(0);
       strandA.fill(0);
       strandB.fill(0);
@@ -362,27 +356,27 @@ export default function VenomContact({ copy, theme }) {
 
       const pushBlob = (x, y, r) => {
         if (bIdx >= MAX_BLOBS) return;
-        blobData[bIdx * 4] = x * dpr;
-        blobData[bIdx * 4 + 1] = y * dpr;
-        blobData[bIdx * 4 + 2] = r * dpr;
+        blobData[bIdx * 4] = x * S;
+        blobData[bIdx * 4 + 1] = y * S;
+        blobData[bIdx * 4 + 2] = r * S;
         blobData[bIdx * 4 + 3] = 1;
         bIdx++;
       };
 
       const pushStrand = (x1, y1, x2, y2, rStart, rMid, rEnd, curve) => {
         if (sIdx >= MAX_STRANDS) return;
-        strandA[sIdx * 4] = x1 * dpr;
-        strandA[sIdx * 4 + 1] = y1 * dpr;
-        strandA[sIdx * 4 + 2] = x2 * dpr;
-        strandA[sIdx * 4 + 3] = y2 * dpr;
-        strandB[sIdx * 4] = rStart * dpr;
-        strandB[sIdx * 4 + 1] = rMid * dpr;
-        strandB[sIdx * 4 + 2] = rEnd * dpr;
-        strandB[sIdx * 4 + 3] = curve * dpr;
+        strandA[sIdx * 4] = x1 * S;
+        strandA[sIdx * 4 + 1] = y1 * S;
+        strandA[sIdx * 4 + 2] = x2 * S;
+        strandA[sIdx * 4 + 3] = y2 * S;
+        strandB[sIdx * 4] = rStart * S;
+        strandB[sIdx * 4 + 1] = rMid * S;
+        strandB[sIdx * 4 + 2] = rEnd * S;
+        strandB[sIdx * 4 + 3] = curve * S;
         sIdx++;
       };
 
-      // 1. Subtle breathing perimeter lobes
+      // 1. Living breathing perimeter lobes
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + t * 0.48;
         const rx = 104 + Math.sin(t * 2.0 + i * 1.9) * (7 + st.pull * 7);
@@ -390,30 +384,25 @@ export default function VenomContact({ copy, theme }) {
         pushBlob(bx + Math.cos(a) * rx, by + Math.sin(a) * ry, 13 + Math.sin(t * 2.8 + i) * 3);
       }
 
-      // 2. FIBROUS ("lif lif") Venom strands stretching between the button and the cursor!
+      // 2. Fibrous ("lif lif") Venom strands
       if (st.pull > 0.03) {
         const angle = Math.atan2(st.mouseY - by, st.mouseX - bx);
         const perpX = -Math.sin(angle);
         const perpY = Math.cos(angle);
 
-        // 10 primary sinewy fibers fanning out from different anchor points on the button edge
-        // and converging onto the cursor + surrounding micro-webs
-        const fiberCount = 10;
+        const fiberCount = 9;
         for (let k = 0; k < fiberCount; k++) {
-          const norm = (k / (fiberCount - 1)) * 2 - 1; // -1 .. +1
-          const anchorAngle = angle + norm * 0.92;
+          const norm = (k / (fiberCount - 1)) * 2 - 1;
+          const anchorAngle = angle + norm * 0.9;
           const ax = bx + Math.cos(anchorAngle) * 102;
           const ay = by + Math.sin(anchorAngle) * 34;
 
-          // Staggered reach so inner strands latch first, outer strands whip & snap
           const reach = Math.min(1, Math.pow(st.pull, 0.68) * (1.06 - Math.abs(norm) * 0.24));
-          // Slight fan spread at the cursor end so the fibers visibly separate like stretched slime/sinew
           const tipSpread = norm * (6 + (1 - st.pull) * 14);
           const tx = ax + (st.mouseX + perpX * tipSpread - ax) * reach;
           const ty = ay + (st.mouseY + perpY * tipSpread - ay) * reach;
 
-          // Thin pinched middle (1.3px to 3.4px) = ultra-realistic "lif lif" stringy texture!
-          const isThickMain = k === 3 || k === 5 || k === 6;
+          const isThickMain = k === 3 || k === 5;
           const rStart = (isThickMain ? 8.5 : 5.5) * (0.5 + st.pull * 0.65);
           const rMid = (isThickMain ? 2.8 : 1.45) * (0.55 + st.pull * 0.55);
           const rEnd = (isThickMain ? 6.0 : 3.2) * (0.45 + st.pull * 0.65);
@@ -422,12 +411,11 @@ export default function VenomContact({ copy, theme }) {
           pushStrand(ax, ay, tx, ty, rStart, rMid, rEnd, curve);
         }
 
-        // 4 cross-bridging web micro-fibers spanning between adjacent tendrils (true Venom webbing!)
         if (st.pull > 0.2) {
-          for (let w = 0; w < 4; w++) {
-            const u = 0.28 + w * 0.17;
+          for (let w = 0; w < 3; w++) {
+            const u = 0.3 + w * 0.2;
             const sideA = w % 2 === 0 ? -1 : 1;
-            const span = (22 + (1 - u) * 38) * st.pull;
+            const span = (22 + (1 - u) * 36) * st.pull;
             const cxWeb = bx + (st.mouseX - bx) * u;
             const cyWeb = by + (st.mouseY - by) * u;
             const x1 = cxWeb + perpX * span * sideA;
@@ -438,7 +426,6 @@ export default function VenomContact({ copy, theme }) {
           }
         }
 
-        // Wet glossy cursor cling blob where the fibers latch on
         if (st.pull > 0.14) {
           pushBlob(st.mouseX, st.mouseY, 7 + st.pull * 11);
         }
@@ -464,9 +451,9 @@ export default function VenomContact({ copy, theme }) {
 
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, t);
-      gl.uniform2f(uBtn, bx * dpr, by * dpr);
-      gl.uniform2f(uBtnHalf, 118 * dpr, 38 * dpr);
-      gl.uniform2f(uMouse, st.mouseX * dpr, st.mouseY * dpr);
+      gl.uniform2f(uBtn, bx * S, by * S);
+      gl.uniform2f(uBtnHalf, 118 * S, 38 * S);
+      gl.uniform2f(uMouse, st.mouseX * S, st.mouseY * S);
       gl.uniform1f(uPull, st.pull);
       gl.uniform1f(uDark, st.theme === 'dark' ? 1.0 : 0.0);
       gl.uniform4fv(uBlobs, blobData);
@@ -499,8 +486,8 @@ export default function VenomContact({ copy, theme }) {
       const rect = arena.getBoundingClientRect();
       const bx = rect.width / 2 + stateRef.current.btnX;
       const by = rect.height / 2 + stateRef.current.btnY;
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + Math.random() * 0.4;
         const speed = 6 + Math.random() * 7;
         stateRef.current.bursts.push({
           x: bx,
@@ -553,7 +540,7 @@ export default function VenomContact({ copy, theme }) {
           <button
             ref={btnRef}
             type="button"
-            className={`venom-btn ${webglReady ? 'venom-btn--webgl' : 'venom-btn--fallback'}`}
+            className="venom-btn"
             onClick={handleButtonClick}
             aria-expanded={drawerOpen}
           >
