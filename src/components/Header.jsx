@@ -34,15 +34,11 @@ export default function Header({
         </a>
 
         <nav className="header-nav" aria-label="Primary">
-          <a href="#work" className="nav-text-link">
-            {copy.items[1].label}
-          </a>
-          <a href="#about" className="nav-text-link">
-            {copy.items[2].label}
-          </a>
-          <a href="#contact" className="nav-text-link">
-            {copy.items[3].label}
-          </a>
+          {copy.items.slice(1).map((item) => (
+            <a key={item.id} href={`#${item.id}`} className="nav-text-link">
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         <div className="header-controls">

@@ -32,7 +32,7 @@ export default function Hero({ copy }) {
           <div className="hero-right">
             <div className="hero-portrait-wrap">
               <img
-                src="/images/hakkimda.png"
+                src="/images/hakkimda.webp"
                 alt={copy.portraitAlt}
                 className="hero-portrait-img"
               />

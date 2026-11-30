@@ -7,6 +7,8 @@ import KineticSection from './components/KineticSection';
 import WorkSection from './components/WorkSection';
 import AboutSection from './components/AboutSection';
 import OutsideSection from './components/OutsideSection';
+import BlogSection from './components/BlogSection';
+import AdminPanel from './components/AdminPanel';
 import VenomContact from './components/VenomContact';
 import Footer from './components/Footer';
 import SectionRail from './components/SectionRail';
@@ -15,8 +17,25 @@ export default function App() {
   const [lang, setLang] = useState('tr');
   const [theme, setTheme] = useState('light');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isAdminRoute, setIsAdminRoute] = useState(
+    () => window.location.hash === '#/admin' || window.location.pathname === '/admin'
+  );
 
   const copy = CONTENT[lang];
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setIsAdminRoute(
+        window.location.hash === '#/admin' || window.location.pathname === '/admin'
+      );
+    };
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -50,6 +69,15 @@ export default function App() {
     return () => mq.removeEventListener('change', handleResize);
   }, [menuOpen]);
 
+  if (isAdminRoute) {
+    return (
+      <AdminPanel
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+      />
+    );
+  }
+
   return (
     <>
       <Header
@@ -77,6 +105,7 @@ export default function App() {
         <WorkSection copy={copy.work} />
         <AboutSection copy={copy.about} />
         <OutsideSection copy={copy.outside} />
+        <BlogSection copy={copy.blog} lang={lang} />
         <VenomContact copy={copy.contact} theme={theme} />
       </main>
 
