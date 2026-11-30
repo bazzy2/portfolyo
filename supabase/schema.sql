@@ -101,3 +101,50 @@ create policy "Admin can delete blog images"
   for delete
   to authenticated
   using (bucket_id = 'blog-images');
+
+-- ============================================================================
+-- Contact Form Messages Inbox (read only by signed-in admin)
+-- ============================================================================
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  message text not null,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.messages enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant insert on table public.messages to anon, authenticated;
+grant select, update, delete on table public.messages to authenticated;
+
+drop policy if exists "Anyone can submit contact messages" on public.messages;
+create policy "Anyone can submit contact messages"
+  on public.messages
+  for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Admin can read messages" on public.messages;
+create policy "Admin can read messages"
+  on public.messages
+  for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Admin can update messages" on public.messages;
+create policy "Admin can update messages"
+  on public.messages
+  for update
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "Admin can delete messages" on public.messages;
+create policy "Admin can delete messages"
+  on public.messages
+  for delete
+  to authenticated
+  using (true);

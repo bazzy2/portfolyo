@@ -47,7 +47,9 @@ export default function AdminPanel({ theme, onToggleTheme }) {
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
 
+  const [activeTab, setActiveTab] = useState('posts');
   const [posts, setPosts] = useState([]);
+  const [messages, setMessages] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -62,6 +64,17 @@ export default function AdminPanel({ theme, onToggleTheme }) {
       .order('created_at', { ascending: false });
     if (!error && Array.isArray(data)) {
       setPosts(data);
+    }
+  }, []);
+
+  const fetchMessages = useCallback(async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (!error && Array.isArray(data)) {
+      setMessages(data);
     }
   }, []);
 
@@ -88,8 +101,9 @@ export default function AdminPanel({ theme, onToggleTheme }) {
   useEffect(() => {
     if (session) {
       fetchPosts();
+      fetchMessages();
     }
-  }, [session, fetchPosts]);
+  }, [session, fetchPosts, fetchMessages]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -210,6 +224,21 @@ export default function AdminPanel({ theme, onToggleTheme }) {
     await fetchPosts();
   };
 
+  const handleToggleRead = async (msg) => {
+    if (!supabase) return;
+    await supabase.from('messages').update({ read: !msg.read }).eq('id', msg.id);
+    await fetchMessages();
+  };
+
+  const handleDeleteMessage = async (msg) => {
+    if (!supabase) return;
+    if (!window.confirm(`${msg.name} tarafından gelen mesajı silmek istediğine emin misin?`)) return;
+    await supabase.from('messages').delete().eq('id', msg.id);
+    await fetchMessages();
+  };
+
+  const unreadCount = messages.filter((m) => !m.read).length;
+
   return (
     <div className="admin-shell">
       <header className="admin-header">
@@ -301,7 +330,99 @@ export default function AdminPanel({ theme, onToggleTheme }) {
             </button>
           </form>
         ) : (
-          <div className="admin-grid">
+          <>
+            <div className="admin-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'posts'}
+                className={`blog-filter-btn ${activeTab === 'posts' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('posts')}
+              >
+                Blog Yazıları ({posts.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'messages'}
+                className={`blog-filter-btn ${activeTab === 'messages' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setActiveTab('messages');
+                  fetchMessages();
+                }}
+              >
+                Gelen Mesajlar ({messages.length}
+                {unreadCount > 0 ? ` · ${unreadCount} yeni` : ''})
+              </button>
+            </div>
+
+            {activeTab === 'messages' ? (
+              <section className="admin-card">
+                <div className="admin-card-head">
+                  <h1 className="admin-title">Gelen Mesajlar</h1>
+                  <button type="button" className="header-pill" onClick={fetchMessages}>
+                    Yenile
+                  </button>
+                </div>
+
+                {messages.length === 0 ? (
+                  <p className="admin-lead">Henüz iletişim formundan gelen bir mesaj yok.</p>
+                ) : (
+                  <div className="admin-post-list">
+                    {messages.map((msg) => (
+                      <div key={msg.id} className="admin-post-item">
+                        <div className="admin-post-badges">
+                          <span className={`admin-badge ${msg.read ? 'is-draft' : 'is-live'}`}>
+                            {msg.read ? 'Okundu' : 'Yeni'}
+                          </span>
+                          <span className="mono-label">
+                            {new Intl.DateTimeFormat('tr-TR', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            }).format(new Date(msg.created_at))}
+                          </span>
+                        </div>
+                        <h3 className="admin-post-title">
+                          {msg.name}{' '}
+                          <a href={`mailto:${msg.email}`} className="direct-link">
+                            ({msg.email})
+                          </a>
+                        </h3>
+                        <p className="admin-lead" style={{ whiteSpace: 'pre-wrap' }}>
+                          {msg.message}
+                        </p>
+                        <div className="admin-post-actions">
+                          <a
+                            href={`mailto:${msg.email}?subject=Re:%20bariskiymetli.com`}
+                            className="header-pill"
+                          >
+                            Yanıtla ↗
+                          </a>
+                          <button
+                            type="button"
+                            className="header-pill"
+                            onClick={() => handleToggleRead(msg)}
+                          >
+                            {msg.read ? 'Okunmadı İşaretle' : 'Okundu İşaretle'}
+                          </button>
+                          <button
+                            type="button"
+                            className="header-pill admin-delete-btn"
+                            onClick={() => handleDeleteMessage(msg)}
+                          >
+                            Sil
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ) : (
+              <div className="admin-grid">
             <form className="admin-card" onSubmit={handleSubmit}>
               <div className="admin-card-head">
                 <h1 className="admin-title">
@@ -477,7 +598,9 @@ export default function AdminPanel({ theme, onToggleTheme }) {
                 </div>
               )}
             </section>
-          </div>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

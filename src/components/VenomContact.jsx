@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SITE_CONFIG } from '../data/content';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const MAX_BLOBS = 14;
 const MAX_STRANDS = 12;
@@ -538,23 +539,15 @@ export default function VenomContact({ copy, theme }) {
 
     setSendStatus('sending');
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${SITE_CONFIG.email}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: cleanName,
-          email: cleanEmail,
-          message: cleanMsg,
-          _replyto: cleanEmail,
-          _subject: `bariskiymetli.com — Yeni Mesaj (${cleanName})`,
-          _captcha: 'false',
-          _template: 'table',
-        }),
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Supabase not configured');
+      }
+      const { error } = await supabase.from('messages').insert({
+        name: cleanName,
+        email: cleanEmail,
+        message: cleanMsg,
       });
-      if (!res.ok) throw new Error('Send failed');
+      if (error) throw error;
       setSendStatus('sent');
       setName('');
       setEmail('');
