@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
 
 const BOOK_PALETTES = [
-  { cover: '#161616', spine: '#0e0e0e', ink: '#f2f0ea', accent: '#c9c4b8' },
-  { cover: '#231d19', spine: '#17120f', ink: '#f3eee8', accent: '#c8b4a0' },
-  { cover: '#151a24', spine: '#0d1118', ink: '#edf1f8', accent: '#9fb0cf' },
+  { cover: '#1D3C8A', spine: '#132860', ink: '#F5F6FA', accent: '#B8CCF4' },
+  { cover: '#B84724', spine: '#8A3216', ink: '#FBF6F0', accent: '#F2C5B3' },
+  { cover: '#1B4D3E', spine: '#11352A', ink: '#F1F6F3', accent: '#A8D4C4' },
 ];
 
 export default function WorkSection({ copy }) {
   const items = copy.items;
   const [openIdx, setOpenIdx] = useState(null);
   const [bookOpened, setBookOpened] = useState(false);
+  const [pageIdx, setPageIdx] = useState(0);
+  const [flipping, setFlipping] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState(null);
 
   const openBook = (idx) => {
     setOpenIdx(idx);
+    setPageIdx(0);
+    setLightboxSrc(null);
     setBookOpened(false);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -22,23 +27,42 @@ export default function WorkSection({ copy }) {
   };
 
   const closeBook = () => {
+    setLightboxSrc(null);
     setBookOpened(false);
     setTimeout(() => {
       setOpenIdx(null);
-    }, 480);
+      setPageIdx(0);
+    }, 460);
+  };
+
+  const turnPage = (nextIdx) => {
+    if (flipping || nextIdx === pageIdx) return;
+    setFlipping(true);
+    setTimeout(() => {
+      setPageIdx(nextIdx);
+      setFlipping(false);
+    }, 210);
   };
 
   useEffect(() => {
     if (openIdx === null) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') closeBook();
+      if (e.key === 'Escape') {
+        if (lightboxSrc) setLightboxSrc(null);
+        else closeBook();
+      }
+      if (!lightboxSrc) {
+        if (e.key === 'ArrowRight' && pageIdx < 1) turnPage(pageIdx + 1);
+        if (e.key === 'ArrowLeft' && pageIdx > 0) turnPage(pageIdx - 1);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openIdx]);
+  }, [openIdx, pageIdx, flipping, lightboxSrc]);
 
   const activeBook = openIdx !== null ? items[openIdx] : null;
   const activePalette = openIdx !== null ? BOOK_PALETTES[openIdx % BOOK_PALETTES.length] : null;
+  const currentImg = activeBook ? activeBook.images[pageIdx] || activeBook.images[0] : null;
 
   return (
     <section id="work" className="work-section">
@@ -47,7 +71,6 @@ export default function WorkSection({ copy }) {
           <h2 className="section-title">{copy.title}</h2>
         </div>
 
-        {/* Realistic Modern 3D Hardcover Books Gallery */}
         <div className="books-gallery">
           {items.map((item, idx) => {
             const palette = BOOK_PALETTES[idx % BOOK_PALETTES.length];
@@ -60,7 +83,6 @@ export default function WorkSection({ copy }) {
                   aria-label={`${item.title} — ${copy.openNotes}`}
                 >
                   <div className="book-obj">
-                    {/* Left cloth spine */}
                     <div
                       className="book-obj-spine"
                       style={{ backgroundColor: palette.spine, color: palette.accent }}
@@ -68,36 +90,32 @@ export default function WorkSection({ copy }) {
                       <span>{item.title}</span>
                     </div>
 
-                    {/* Right layered cream paper page-block */}
                     <div className="book-obj-pages" aria-hidden="true" />
 
-                    {/* Back hardcover board */}
                     <div
                       className="book-obj-back"
                       style={{ backgroundColor: palette.spine }}
                       aria-hidden="true"
                     />
 
-                    {/* Front hardcover with realistic recessed binding groove */}
                     <div
                       className="book-obj-cover"
                       style={{ backgroundColor: palette.cover, color: palette.ink }}
                     >
                       <div className="book-binding-groove" aria-hidden="true" />
 
-                      <div className="book-cover-top">
-                        <span className="book-cover-num">{item.index}</span>
-                        <span className="book-cover-year">{item.year}</span>
+                      <div className="book-cover-media">
+                        <img
+                          src={item.images[0]}
+                          alt={item.title}
+                          className="book-cover-img"
+                          loading="lazy"
+                        />
                       </div>
 
                       <div className="book-cover-mid">
                         <h3 className="book-cover-title">{item.title}</h3>
                         <p className="book-cover-sub">{item.subtitle}</p>
-                      </div>
-
-                      <div className="book-cover-bot">
-                        <span>{item.role}</span>
-                        <span aria-hidden="true">↗</span>
                       </div>
                     </div>
                   </div>
@@ -121,6 +139,16 @@ export default function WorkSection({ copy }) {
                     >
                       {item.linkLabel}
                     </a>
+                    {item.liveUrl && (
+                      <a
+                        href={item.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="work-row-action"
+                      >
+                        {copy.liveDemo}
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
@@ -129,7 +157,7 @@ export default function WorkSection({ copy }) {
         </div>
       </div>
 
-      {/* 3D Zoom-In Opening Hardcover Reader */}
+      {/* 3D Zoom-In Opening Multi-Page Case-Study Book Reader */}
       {activeBook && (
         <div
           className={`book-zoom-backdrop ${bookOpened ? 'book-zoom-backdrop--open' : ''}`}
@@ -151,71 +179,177 @@ export default function WorkSection({ copy }) {
             className={`book-3d-stage ${bookOpened ? 'book-3d-stage--open' : ''}`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="book-page-right">
+            {/* Right Page — Case Study Content + Mobile Visual + Page Controls */}
+            <div className={`book-page-right ${flipping ? 'book-page--flipping' : ''}`}>
               <div className="book-page-gutter" aria-hidden="true" />
               <div className="book-page-inner">
-                <p className="book-summary">{activeBook.summary}</p>
-
-                <div className="book-notes">
-                  {activeBook.notes.map((note, i) => (
-                    <p className="book-note" key={i}>
-                      {note}
-                    </p>
-                  ))}
+                {/* Mobile-only visual & title header (since left hinged cover hides on <= 720px) */}
+                <div className="book-mobile-header">
+                  <button
+                    type="button"
+                    className="book-open-visual-btn"
+                    onClick={() => setLightboxSrc(currentImg)}
+                    aria-label={copy.zoomHint}
+                  >
+                    <img
+                      src={currentImg}
+                      alt={activeBook.title}
+                      className="book-open-img"
+                    />
+                  </button>
+                  <h3 className="book-mobile-title">{activeBook.title}</h3>
+                  <p className="book-left-sub">{activeBook.subtitle}</p>
                 </div>
 
-                <div className="book-page-footer">
-                  <a
-                    href={activeBook.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link"
+                <span className="book-page-step mono-label" lang="en">
+                  {pageIdx + 1} / 2
+                </span>
+
+                {pageIdx === 0 ? (
+                  <div className="book-case-sections">
+                    <div className="book-case-block">
+                      <h4 className="book-case-heading">{copy.sectionLabels.problem}</h4>
+                      <p className="book-case-text">{activeBook.caseStudy.problem}</p>
+                    </div>
+
+                    <div className="book-case-block">
+                      <h4 className="book-case-heading">{copy.sectionLabels.approach}</h4>
+                      <p className="book-case-text">{activeBook.caseStudy.approach}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="book-case-sections">
+                    <div className="book-case-block">
+                      <h4 className="book-case-heading">{copy.sectionLabels.highlights}</h4>
+                      <ul className="book-highlights-list">
+                        {activeBook.caseStudy.highlights.map((point, i) => (
+                          <li key={i}>{point}</li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="book-external-links">
+                      <a
+                        href={activeBook.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="editorial-link"
+                      >
+                        {activeBook.linkLabel}
+                      </a>
+                      {activeBook.liveUrl && (
+                        <a
+                          href={activeBook.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="editorial-link"
+                        >
+                          {copy.liveDemo}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="book-page-nav">
+                  <button
+                    type="button"
+                    className="book-nav-btn"
+                    disabled={pageIdx === 0}
+                    onClick={() => turnPage(pageIdx - 1)}
                   >
-                    {activeBook.linkLabel}
-                  </a>
+                    ← {copy.prevPage}
+                  </button>
+
+                  {pageIdx === 0 ? (
+                    <button
+                      type="button"
+                      className="book-nav-btn book-nav-btn--primary"
+                      onClick={() => turnPage(1)}
+                    >
+                      {copy.nextPage} →
+                    </button>
+                  ) : (
+                    <a
+                      href={activeBook.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="book-nav-btn book-nav-btn--primary"
+                    >
+                      {activeBook.linkLabel}
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
 
+            {/* 3D Hinged Hardcover -> Left Spread Page with Click-to-Zoom Visual */}
             <div className="book-cover-hinge">
               <div
                 className="book-cover-front"
                 style={{ backgroundColor: activePalette.cover, color: activePalette.ink }}
               >
                 <div className="book-binding-groove" aria-hidden="true" />
-                <div className="book-cover-top">
-                  <span className="book-cover-num">{activeBook.index}</span>
-                  <span className="book-cover-year">{activeBook.year}</span>
+                <div className="book-cover-media">
+                  <img src={activeBook.images[0]} alt={activeBook.title} className="book-cover-img" />
                 </div>
                 <div>
                   <h3 className="book-cover-title">{activeBook.title}</h3>
                   <p className="book-cover-sub">{activeBook.subtitle}</p>
                 </div>
-                <div className="book-cover-bot">
-                  <span>{activeBook.role}</span>
-                  <span>↗</span>
-                </div>
               </div>
 
-              <div className="book-cover-inside">
+              <div className={`book-cover-inside ${flipping ? 'book-page--flipping' : ''}`}>
                 <div className="book-page-gutter-left" aria-hidden="true" />
                 <div className="book-page-inner">
-                  <div style={{ margin: 'auto 0' }}>
+                  <button
+                    type="button"
+                    className="book-open-visual-btn"
+                    onClick={() => setLightboxSrc(currentImg)}
+                    title={copy.zoomHint}
+                    aria-label={copy.zoomHint}
+                  >
+                    <img
+                      src={currentImg}
+                      alt={activeBook.title}
+                      className="book-open-img"
+                    />
+                  </button>
+
+                  <div style={{ marginTop: 'auto' }}>
                     <h3 className="book-left-title">{activeBook.title}</h3>
                     <p className="book-left-sub">{activeBook.subtitle}</p>
-                  </div>
-
-                  <div className="project-tags">
-                    {activeBook.stack.map((tag) => (
-                      <span className="project-tag mono-label" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
                   </div>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Clean Click-to-Zoom Lightbox */}
+      {lightboxSrc && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={copy.closeLightbox}
+          onClick={() => setLightboxSrc(null)}
+        >
+          <button
+            type="button"
+            className="book-close-floating"
+            onClick={() => setLightboxSrc(null)}
+            aria-label={copy.closeLightbox}
+          >
+            ×
+          </button>
+          <img
+            src={lightboxSrc}
+            alt={activeBook?.title || ''}
+            className="lightbox-img"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </section>

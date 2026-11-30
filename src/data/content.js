@@ -1,15 +1,30 @@
-export const CONTACT = {
+// Single source of truth for contact & profile URLs
+// Update `email` here (e.g. 'hello@bariskiymetli.com') to change it everywhere on the site.
+export const SITE_CONFIG = {
   email: 'bariskiymetli123@outlook.com',
+  cvUrl: '/cv.pdf',
   github: 'https://github.com/bazzy2',
   instagram: 'https://instagram.com/brkymetli',
   linkedin: 'https://www.linkedin.com/in/bar%C4%B1%C5%9F-k%C4%B1ymetli-0aa7b9360/',
 };
 
+// Backwards-compatible alias
+export const CONTACT = SITE_CONFIG;
+
 export const CONTENT = {
   tr: {
+    meta: {
+      title: 'Barış Kıymetli — Web Tasarımı & Kodlama',
+      description:
+        'Barış Kıymetli — Web Tasarımı ve Kodlama. Modern UI/UX tasarım, erişilebilir arayüzler ve hızlı frontend geliştirme.',
+    },
     nav: {
       menu: 'Menü',
       close: 'Kapat',
+      darkTheme: 'Koyu Tema',
+      lightTheme: 'Açık Tema',
+      toggleDark: 'Koyu',
+      toggleLight: 'Açık',
       items: [
         { id: 'hero', label: 'Ana Sayfa' },
         { id: 'work', label: 'Projeler' },
@@ -24,6 +39,7 @@ export const CONTENT = {
       portraitAlt: 'Barış Kıymetli portre çizimi',
       ctaWork: 'Seçili işler',
       ctaContact: 'İletişime geç',
+      ctaCv: 'CV / Özgeçmiş (PDF)',
     },
     kinetic: {
       phrases: [
@@ -36,57 +52,88 @@ export const CONTENT = {
       title: 'Projeler',
       openNotes: 'Kitabı aç',
       closeNotes: 'Kapat',
+      liveDemo: 'Canlı Demo ↗',
+      prevPage: 'Önceki sayfa',
+      nextPage: 'Sonraki sayfa',
+      zoomHint: 'Büyütmek için görsele tıkla',
+      closeLightbox: 'Görseli kapat',
+      sectionLabels: {
+        problem: 'Problem / Amaç',
+        approach: 'Yaklaşım & Çözüm',
+        highlights: 'Öne Çıkan Teknik Detaylar',
+      },
       items: [
         {
           id: 'kbdmousepad',
           index: '01',
           title: 'KbdMousePad',
-          subtitle: '1000Hz Klavye & Mouse → Xbox 360 Kontrolcü',
+          subtitle: 'Klavye & Mouse → Sanal Xbox Kontrolcü',
           year: '2026',
-          role: 'Masaüstü Uygulama · C#',
-          stack: ['C#', 'Raw Input', '1000Hz', 'Virtual Controller'],
+          images: ['/images/project-kbdmousepad-1.png', '/images/project-kbdmousepad-2.png'],
           linkLabel: 'GitHub Repo ↗',
           url: 'https://github.com/bazzy2/KbdMousePad',
+          liveUrl: null,
           summary:
-            'Klavye ve mouse girdilerini 1000Hz yüksek yoklama hızıyla sanal Xbox 360 kontrolcüsüne dönüştüren modern, reWASD tarzı masaüstü haritalama aracı.',
-          notes: [
-            'Windows Raw Input API ile gecikmesiz mouse-to-right-joystick dönüşümü ve hassas ölü bölge (deadzone) ayarı geliştirildi.',
-            'Sade arayüzü ve düşük CPU yüküyle oyun içi anlık tepki verecek şekilde C# ile mimarisi kuruldu.',
-          ],
+            'Klavye ve mouse girdilerini 1000Hz yoklama hızıyla sanal Xbox 360 kontrolcüsüne dönüştüren modern masaüstü haritalama aracı.',
+          caseStudy: {
+            problem:
+              'Masaüstü oyunlarda klavye ve mouse hassasiyetini bozmadan, düşük gecikmeli ve sade bir sanal Xbox 360 kontrolcü eşleştiricisine ihtiyaç vardı.',
+            approach:
+              'Karmaşık menüler yerine sol/sağ analog görselleştirici, tek tık F8 kısayolu ve hazır FPS/TPS profilleriyle temiz bir karanlık kontrol paneli tasarlandı.',
+            highlights: [
+              'Windows Raw Input ile 1000Hz düşük gecikmeli mouse-to-right-stick aktarımı',
+              'Bağımsız X/Y hassasiyet, ADS nişan çarpanı, anti-deadzone ve tepki eğrisi ayarı',
+              'Oyun içi anlık profil değiştirme ve sistem imleci gizleme/kilitleme',
+            ],
+          },
         },
         {
           id: 'yoresepeti',
           index: '02',
           title: 'YöreSepeti',
-          subtitle: 'Mobil E-Ticaret UI/UX — Figma',
+          subtitle: 'Mobil E-Ticaret Arayüz Tasarımı',
           year: '2026',
-          role: 'UI/UX Tasarım',
-          stack: ['Figma', 'Mobil UI/UX', 'Prototip'],
+          images: ['/images/project-yoresepeti-1.png', '/images/project-yoresepeti-2.png'],
           linkLabel: 'Figma Prototipi ↗',
           url: 'https://www.figma.com/design/YPOPdxatXZwH50N3vASzFX/Y%C3%B6reSepeti?node-id=0-1&t=n7nXabrP7RGmPssf-1',
+          liveUrl: null,
           summary:
-            'Yerel üreticileri ve yöresel ürünleri sade bir mobil alışveriş deneyimiyle buluşturan e-ticaret arayüzü.',
-          notes: [
-            'Karmaşık kategori yapıları yerine hızlı keşif ve temiz ürün kartlarıyla okunabilir bir alışveriş akışı kurgulandı.',
-            'Figma üzerinde bileşen tabanlı tasarım sistemi ve interaktif ekran geçişleri hazırlandı.',
-          ],
+            'Yerel üreticileri ve yöresel ürünleri sade bir mobil alışveriş deneyimiyle buluşturan uçtan uca e-ticaret arayüzü.',
+          caseStudy: {
+            problem:
+              'Yöresel ürün satış uygulamaları genellikle dağınık kategori yapıları ve zayıf görsel hiyerarşi nedeniyle kullanıcı güvenini ve dönüşümü düşürüyordu.',
+            approach:
+              'Tek elle kolay erişilen alt navigasyon, net ürün kartları ve girişten sipariş takibine kadar kesintisiz 13 ekranlık bir mobil alışveriş akışı kurgulandı.',
+            highlights: [
+              'Bileşen tabanlı Figma tasarım sistemi ve tutarlı tipografi/renk hiyerarşisi',
+              'Anasayfa, kategoriler, favoriler, sepet, kupon ve ödeme ekranları arası interaktif akış',
+              'Adres yönetimi, kart ekleme ve canlı destek ekranlarıyla eksiksiz kullanıcı yolculuğu',
+            ],
+          },
         },
         {
           id: 'terminal-valor',
           index: '03',
           title: 'Oyun İçi Web Arayüzleri',
-          subtitle: 'Terminal Valor — Frontend & UI',
+          subtitle: 'Terminal Valor — Oyun İçi Masaüstü',
           year: '2026',
-          role: 'Frontend Geliştirme',
-          stack: ['HTML5', 'CSS3', 'JavaScript'],
+          images: ['/images/project-terminalvalor-1.png', '/images/project-terminalvalor-2.png'],
           linkLabel: 'GitHub Repo ↗',
           url: 'https://github.com/EmirhanRadicus/Terminal-Valor-Klavye-Delikanl-s-',
+          liveUrl: null,
           summary:
-            'Terminal Valor (Klavye Delikanlısı) için geliştirilen oyun içi web arayüzleri ve frontend ekranları.',
-          notes: [
-            'Oyun içi atmosfere uygun kontrastlı arayüz bileşenleri ve akıcı geçişler geliştirildi.',
-            'Hafif ve performanslı frontend yapısıyla doğrudan oyun içi kullanıma uyumlu hale getirildi.',
-          ],
+            'Terminal Valor (Klavye Delikanlısı) için geliştirilen interaktif oyun içi masaüstü, terminal ve görev arayüzleri.',
+          caseStudy: {
+            problem:
+              'Oyun atmosferini bölmeden oyuncunun komut çalıştırabileceği, görev takip edebileceği ve pencere yönetebileceği gerçekçi bir oyun içi işletim sistemi gerekiyordu.',
+            approach:
+              'Sürüklenebilir pencereler, görev çubuğu, komut satırı terminali ve Broker görevleri ekranı hafif, yüksek kontrastlı web arayüzleriyle bir araya getirildi.',
+            highlights: [
+              'Çoklu pencere yönetimi, masaüstü kısayolları ve canlı görev çubuğu durumu',
+              'Komut ayrıştırmalı interaktif terminal, görev takibi ve yetenek ağacı ekranları',
+              'Oyun içi kare hızını koruyan sıfır bağımlılıklı, hafif DOM ve CSS mimarisi',
+            ],
+          },
         },
       ],
     },
@@ -94,6 +141,7 @@ export const CONTENT = {
       title: 'Hakkımda',
       bio:
         'Mehmet Akif Ersoy Üniversitesi’nde Web Tasarımı ve Kodlama öğrencisiyim. Sosyal medya ve marka görsellerinden modern web arayüzlerine kadar her işte temiz hiyerarşi, güçlü tipografi ve yüksek okunabilirliğe odaklanıyorum.',
+      ctaCv: 'CV / Özgeçmiş (PDF) ↗',
       rows: [
         {
           num: '01',
@@ -112,8 +160,8 @@ export const CONTENT = {
         },
         {
           num: '04',
-          label: 'Frontend & Kodlama',
-          value: 'HTML5, CSS3 / Modern CSS, JavaScript, React, jQuery, C#, Responsive Tasarım',
+          label: 'Geliştirme',
+          value: 'HTML5, CSS3 / Modern CSS, JavaScript, React, jQuery, Responsive Tasarım',
         },
         {
           num: '05',
@@ -127,25 +175,38 @@ export const CONTENT = {
       leadBold: 'Birlikte çalışalım.',
       buttonLabel: 'İletişime Geç',
       bubbleQuestion: 'Aklında ne var?',
-      senderPlaceholder: 'E-posta adresin veya adın',
-      bubblePlaceholder: 'Kısa bir mesaj yazabilirsin...',
+      namePlaceholder: 'Adın',
+      emailPlaceholder: 'E-posta adresin',
+      bubblePlaceholder: 'Projen veya mesajın hakkında kısaca yazabilirsin...',
+      emailLabel: 'E-posta',
       copyEmail: 'Kopyala',
       copied: 'Kopyalandı',
       writeNow: 'Gönder',
       sending: 'Gönderiliyor...',
       sent: 'Mesajın gönderildi ✓',
-      sendError: 'Gönderilemedi, tekrar dene',
+      sendError: 'Gönderilemedi, lütfen tekrar dene veya doğrudan e-posta at.',
+      validationError: 'Lütfen adını, geçerli bir e-posta adresini ve mesajını eksiksiz doldur.',
       closeDrawer: 'Kapat',
     },
     footer: {
       copyright: '© 2026 Barış Kıymetli',
+      cvLabel: 'CV (PDF)',
     },
   },
 
   en: {
+    meta: {
+      title: 'Barış Kıymetli — Web Design & Coding',
+      description:
+        'Barış Kıymetli — Web Design & Coding. Modern UI/UX design, accessible interfaces, and fast frontend engineering.',
+    },
     nav: {
       menu: 'Menu',
       close: 'Close',
+      darkTheme: 'Dark Theme',
+      lightTheme: 'Light Theme',
+      toggleDark: 'Dark',
+      toggleLight: 'Light',
       items: [
         { id: 'hero', label: 'Home' },
         { id: 'work', label: 'Work' },
@@ -160,6 +221,7 @@ export const CONTENT = {
       portraitAlt: 'Barış Kıymetli portrait drawing',
       ctaWork: 'Selected work',
       ctaContact: 'Get in touch',
+      ctaCv: 'Resume / CV (PDF)',
     },
     kinetic: {
       phrases: [
@@ -172,57 +234,88 @@ export const CONTENT = {
       title: 'Projects',
       openNotes: 'Open book',
       closeNotes: 'Close',
+      liveDemo: 'Live Demo ↗',
+      prevPage: 'Previous page',
+      nextPage: 'Next page',
+      zoomHint: 'Click image to enlarge',
+      closeLightbox: 'Close image',
+      sectionLabels: {
+        problem: 'Problem / Goal',
+        approach: 'Approach & Solution',
+        highlights: 'Key Technical Highlights',
+      },
       items: [
         {
           id: 'kbdmousepad',
           index: '01',
           title: 'KbdMousePad',
-          subtitle: '1000Hz Keyboard & Mouse → Virtual Xbox 360 Controller',
+          subtitle: 'Keyboard & Mouse → Virtual Xbox Controller',
           year: '2026',
-          role: 'Desktop App · C#',
-          stack: ['C#', 'Raw Input', '1000Hz', 'Virtual Controller'],
+          images: ['/images/project-kbdmousepad-1.png', '/images/project-kbdmousepad-2.png'],
           linkLabel: 'GitHub Repo ↗',
           url: 'https://github.com/bazzy2/KbdMousePad',
+          liveUrl: null,
           summary:
-            'Modern 1000Hz reWASD-style desktop mapper translating keyboard and Raw Input mouse motion into a virtual Xbox 360 controller.',
-          notes: [
-            'Built with Windows Raw Input API for low-latency mouse-to-right-joystick translation and tunable response curves.',
-            'Engineered in C# with a lean interface and minimal CPU footprint for responsive gameplay.',
-          ],
+            'Modern 1000Hz desktop mapper translating keyboard and Raw Input mouse motion into a virtual Xbox 360 controller.',
+          caseStudy: {
+            problem:
+              'PC players needed a clean, low-latency virtual Xbox 360 controller mapper that preserves raw mouse precision without bloated menus.',
+            approach:
+              'Designed a dark, focused workspace featuring live left/right stick visualizers, an instant F8 toggle, and quick FPS/TPS sensitivity presets.',
+            highlights: [
+              '1000Hz low-latency mouse-to-right-stick translation via Windows Raw Input',
+              'Independent X/Y sensitivity, ADS multiplier, anti-deadzone, and response curve sliders',
+              'Instant in-game profile switching with cursor lock and leak prevention',
+            ],
+          },
         },
         {
           id: 'yoresepeti',
           index: '02',
           title: 'YöreSepeti',
-          subtitle: 'Mobile E-Commerce UI/UX — Figma',
+          subtitle: 'Mobile E-Commerce Interface',
           year: '2026',
-          role: 'UI/UX Design',
-          stack: ['Figma', 'Mobile UI/UX', 'Prototype'],
+          images: ['/images/project-yoresepeti-1.png', '/images/project-yoresepeti-2.png'],
           linkLabel: 'Figma Prototype ↗',
           url: 'https://www.figma.com/design/YPOPdxatXZwH50N3vASzFX/Y%C3%B6reSepeti?node-id=0-1&t=n7nXabrP7RGmPssf-1',
+          liveUrl: null,
           summary:
-            'A mobile e-commerce interface connecting local producers and regional products through a clean shopping flow.',
-          notes: [
-            'Designed around fast discovery, clear hierarchy, and uncluttered product cards.',
-            'Built as a component-based design system and interactive prototype in Figma.',
-          ],
+            'An end-to-end mobile e-commerce interface connecting local producers and regional products through a clean shopping flow.',
+          caseStudy: {
+            problem:
+              'Regional food marketplaces often suffer from cluttered navigation and weak visual hierarchy, hurting user trust and checkout completion.',
+            approach:
+              'Crafted a thumb-friendly 13-screen mobile flow with clear product cards, clean categories, and a streamlined checkout journey.',
+            highlights: [
+              'Component-driven Figma design system with consistent typography and color scale',
+              'Interactive prototype spanning Home, Categories, Favorites, Cart, Coupons, and Checkout',
+              'Complete end-to-end coverage including address management, payment methods, and support',
+            ],
+          },
         },
         {
           id: 'terminal-valor',
           index: '03',
           title: 'In-Game Web Interfaces',
-          subtitle: 'Terminal Valor — Frontend & UI',
+          subtitle: 'Terminal Valor — In-Game Desktop UI',
           year: '2026',
-          role: 'Frontend Development',
-          stack: ['HTML5', 'CSS3', 'JavaScript'],
+          images: ['/images/project-terminalvalor-1.png', '/images/project-terminalvalor-2.png'],
           linkLabel: 'GitHub Repo ↗',
           url: 'https://github.com/EmirhanRadicus/Terminal-Valor-Klavye-Delikanl-s-',
+          liveUrl: null,
           summary:
-            'In-game web interfaces and frontend views built for Terminal Valor (Klavye Delikanlısı).',
-          notes: [
-            'High-contrast UI views and smooth transitions tailored to the in-game atmosphere.',
-            'Lightweight frontend architecture built for responsive in-game performance.',
-          ],
+            'Interactive in-game desktop OS, terminal, and mission interfaces built for Terminal Valor (Klavye Delikanlısı).',
+          caseStudy: {
+            problem:
+              'The game required an authentic in-game desktop OS where players could run terminal commands, manage windows, and track missions seamlessly.',
+            approach:
+              'Built a lightweight, high-contrast desktop environment with draggable windows, live taskbar state, command terminal, and Broker mission views.',
+            highlights: [
+              'Multi-window desktop manager with shortcuts and real-time taskbar indicators',
+              'Interactive command-parsing terminal, mission tracker, and skill tree views',
+              'Zero-dependency, lean DOM and CSS architecture built for smooth in-game frame rates',
+            ],
+          },
         },
       ],
     },
@@ -230,6 +323,7 @@ export const CONTENT = {
       title: 'About',
       bio:
         'Web Design & Coding student at Mehmet Akif Ersoy University. Across social visuals and modern web interfaces, I focus on clear hierarchy, strong typography, and effortless readability.',
+      ctaCv: 'Resume / CV (PDF) ↗',
       rows: [
         {
           num: '01',
@@ -248,8 +342,8 @@ export const CONTENT = {
         },
         {
           num: '04',
-          label: 'Frontend & Engineering',
-          value: 'HTML5, CSS3 / Modern CSS, JavaScript, React, jQuery, C#, Responsive Design',
+          label: 'Development',
+          value: 'HTML5, CSS3 / Modern CSS, JavaScript, React, jQuery, Responsive Design',
         },
         {
           num: '05',
@@ -263,18 +357,22 @@ export const CONTENT = {
       leadBold: 'Let’s work together.',
       buttonLabel: 'Get in Touch',
       bubbleQuestion: 'Something on your mind?',
-      senderPlaceholder: 'Your email or name',
-      bubblePlaceholder: 'Write a quick note...',
+      namePlaceholder: 'Your name',
+      emailPlaceholder: 'Your email address',
+      bubblePlaceholder: 'Tell me briefly about your project or message...',
+      emailLabel: 'E-mail',
       copyEmail: 'Copy',
       copied: 'Copied',
       writeNow: 'Send',
       sending: 'Sending...',
       sent: 'Message sent ✓',
-      sendError: 'Could not send, try again',
+      sendError: 'Could not send, please try again or email directly.',
+      validationError: 'Please enter your name, a valid email address, and your message.',
       closeDrawer: 'Close',
     },
     footer: {
       copyright: '© 2026 Barış Kıymetli',
+      cvLabel: 'CV (PDF)',
     },
   },
 };

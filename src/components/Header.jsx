@@ -49,6 +49,7 @@ export default function Header({
           <button
             type="button"
             className="text-ctrl mono"
+            lang="en"
             onClick={onToggleLang}
             aria-label="Switch language"
           >
@@ -61,7 +62,7 @@ export default function Header({
             onClick={onToggleTheme}
             aria-label="Toggle color theme"
           >
-            {theme === 'light' ? 'DARK' : 'LIGHT'}
+            {theme === 'light' ? copy.toggleDark : copy.toggleLight}
           </button>
 
           <button

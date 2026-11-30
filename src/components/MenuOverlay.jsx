@@ -54,7 +54,7 @@ export default function MenuOverlay({
           {lang === 'tr' ? 'English' : 'Türkçe'}
         </button>
         <button type="button" className="text-ctrl" onClick={onToggleTheme}>
-          {theme === 'light' ? 'Koyu Tema' : 'Açık Tema'}
+          {theme === 'light' ? copy.darkTheme : copy.lightTheme}
         </button>
       </div>
     </div>

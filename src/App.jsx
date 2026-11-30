@@ -20,9 +20,26 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  // Keep <html lang>, document.title, and <meta name="description"> synchronized with selected language
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
-  }, [lang]);
+    document.title = copy.meta.title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', copy.meta.description);
+    }
+  }, [lang, copy.meta.title, copy.meta.description]);
+
+  // Auto-close mobile menu overlay when viewport expands to desktop width (>= 721px)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 721px)');
+    const handleResize = (e) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    if (mq.matches && menuOpen) setMenuOpen(false);
+    mq.addEventListener('change', handleResize);
+    return () => mq.removeEventListener('change', handleResize);
+  }, [menuOpen]);
 
   return (
     <>
