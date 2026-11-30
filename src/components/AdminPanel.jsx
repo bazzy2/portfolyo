@@ -50,6 +50,7 @@ export default function AdminPanel({ theme, onToggleTheme }) {
   const [activeTab, setActiveTab] = useState('posts');
   const [posts, setPosts] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [copiedMsgId, setCopiedMsgId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -237,6 +238,16 @@ export default function AdminPanel({ theme, onToggleTheme }) {
     await fetchMessages();
   };
 
+  const handleCopySenderEmail = async (msg) => {
+    try {
+      await navigator.clipboard.writeText(msg.email);
+      setCopiedMsgId(msg.id);
+      setTimeout(() => setCopiedMsgId((cur) => (cur === msg.id ? null : cur)), 2000);
+    } catch {
+      window.prompt('E-posta adresi:', msg.email);
+    }
+  };
+
   const unreadCount = messages.filter((m) => !m.read).length;
 
   return (
@@ -396,11 +407,22 @@ export default function AdminPanel({ theme, onToggleTheme }) {
                         </p>
                         <div className="admin-post-actions">
                           <a
-                            href={`mailto:${msg.email}?subject=Re:%20bariskiymetli.com`}
+                            href={`https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(
+                              msg.email
+                            )}&subject=${encodeURIComponent(`Re: bariskiymetli.com — ${msg.name}`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="header-pill"
                           >
-                            Yanıtla ↗
+                            Outlook ile Yanıtla ↗
                           </a>
+                          <button
+                            type="button"
+                            className="header-pill"
+                            onClick={() => handleCopySenderEmail(msg)}
+                          >
+                            {copiedMsgId === msg.id ? 'Kopyalandı ✓' : 'E-postayı Kopyala'}
+                          </button>
                           <button
                             type="button"
                             className="header-pill"
