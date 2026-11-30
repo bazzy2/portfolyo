@@ -1,68 +1,240 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
-const BOOK_PALETTES = [
-  { cover: '#1D3C8A', spine: '#132860', ink: '#F5F6FA', accent: '#B8CCF4' },
-  { cover: '#B84724', spine: '#8A3216', ink: '#FBF6F0', accent: '#F2C5B3' },
-  { cover: '#1B4D3E', spine: '#11352A', ink: '#F1F6F3', accent: '#A8D4C4' },
+const FOLIO_THEMES = [
+  {
+    tint: 'rgba(26, 62, 148, 0.80)',
+    tintDeep: 'rgba(14, 34, 92, 0.94)',
+  },
+  {
+    tint: 'rgba(178, 70, 36, 0.80)',
+    tintDeep: 'rgba(116, 40, 18, 0.94)',
+  },
+  {
+    tint: 'rgba(22, 86, 72, 0.80)',
+    tintDeep: 'rgba(12, 50, 42, 0.94)',
+  },
 ];
 
-export default function WorkSection({ copy }) {
-  const items = copy.items;
-  const [openIdx, setOpenIdx] = useState(null);
-  const [bookOpened, setBookOpened] = useState(false);
-  const [pageIdx, setPageIdx] = useState(0);
-  const [flipping, setFlipping] = useState(false);
-  const [lightboxSrc, setLightboxSrc] = useState(null);
+function PaperclipSVG() {
+  return (
+    <svg width="24" height="54" viewBox="0 0 24 54" fill="none" aria-hidden="true">
+      <path
+        d="M8 14V39C8 44.5 16 44.5 16 39V11C16 4.5 5 4.5 5 11V41C5 49 19 49 19 41V16"
+        stroke="url(#clipMetal)"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <defs>
+        <linearGradient id="clipMetal" x1="4" y1="4" x2="20" y2="50" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#F5F7FA" />
+          <stop offset="0.5" stopColor="#A6B0BE" />
+          <stop offset="1" stopColor="#E4E9F0" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
 
-  const openBook = (idx) => {
-    setOpenIdx(idx);
-    setPageIdx(0);
-    setLightboxSrc(null);
-    setBookOpened(false);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setBookOpened(true);
-      });
+function BinderClipSVG() {
+  return (
+    <svg width="44" height="34" viewBox="0 0 44 34" fill="none" aria-hidden="true">
+      <path
+        d="M22 10C29 4 39 5 41 11C42 15 34 16 25 14"
+        stroke="#D8DEE8"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22 24C29 30 39 29 41 23C42 19 34 18 25 20"
+        stroke="#BFC8D6"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <rect x="4" y="6" width="22" height="22" rx="3" fill="#17181C" stroke="#363942" strokeWidth="1" />
+      <line x1="9" y1="8" x2="9" y2="26" stroke="rgba(255,255,255,0.18)" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+function FrostedFolioCard({ item, theme, copy, isHidden, onOpen }) {
+  const [hovered, setHovered] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50 });
+
+  const handlePointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 9,
+      ry: (px - 0.5) * 10,
+      mx: px * 100,
+      my: py * 100,
     });
   };
 
-  const closeBook = () => {
-    setLightboxSrc(null);
-    setBookOpened(false);
-    setTimeout(() => {
-      setOpenIdx(null);
-      setPageIdx(0);
-    }, 460);
+  const handlePointerLeave = () => {
+    setHovered(false);
+    setTilt({ rx: 0, ry: 0, mx: 50, my: 50 });
   };
 
-  const turnPage = (nextIdx) => {
-    if (flipping || nextIdx === pageIdx) return;
-    setFlipping(true);
-    setTimeout(() => {
-      setPageIdx(nextIdx);
-      setFlipping(false);
-    }, 210);
+  return (
+    <div className="folio-pedestal">
+      <button
+        type="button"
+        className="folio-stage-btn"
+        style={{ opacity: isHidden ? 0 : 1, transition: 'opacity 0.18s ease' }}
+        onClick={(e) => onOpen(e.currentTarget.getBoundingClientRect())}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={handlePointerLeave}
+        onPointerMove={handlePointerMove}
+        aria-label={`${item.title} — ${copy.openNotes}`}
+      >
+        {/* Clean closed hover: subtle 3D tilt + lift ONLY (never pops open before click!) */}
+        <motion.div
+          className="folio-3d-body"
+          animate={{
+            y: hovered ? -7 : 0,
+            rotateX: hovered ? tilt.rx : 0,
+            rotateY: hovered ? tilt.ry : 0,
+          }}
+          transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+        >
+          {/* Subtle peeking paper edge behind the closed folder */}
+          <div className="folio-sheet folio-sheet--back" aria-hidden="true" />
+          <div className="folio-sheet folio-sheet--mid" aria-hidden="true" />
+
+          {/* Closed frosted polycarbonate cover */}
+          <div
+            className="folio-front-cover"
+            style={{
+              '--folio-tint': theme.tint,
+              '--folio-deep': theme.tintDeep,
+              '--mx': `${tilt.mx.toFixed(1)}%`,
+              '--my': `${tilt.my.toFixed(1)}%`,
+            }}
+          >
+            <div className="folio-ribbed-spine" aria-hidden="true" />
+            <div className="folio-sheen" aria-hidden="true" />
+
+            <div className="folio-cover-content">
+              <div className="folio-cover-head">
+                <span className="folio-file-tag" lang="en">
+                  {copy.filePrefix} {item.index}
+                </span>
+              </div>
+
+              <div className="folio-cover-thumb">
+                <img
+                  src={item.images[0]}
+                  alt={item.title}
+                  className="folio-cover-thumb-img"
+                  loading="lazy"
+                />
+              </div>
+
+              <div className="folio-cover-mid">
+                <h3 className="folio-cover-title">{item.title}</h3>
+                <p className="folio-cover-sub">{item.subtitle}</p>
+              </div>
+
+              {/* Clean, understated editorial CTA (no glowing dot / AI pill) */}
+              <div className="folio-cover-foot">
+                <span className="folio-clean-cta">
+                  <span>{copy.openNotes}</span>
+                  <span className="folio-cta-arrow" aria-hidden="true">→</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="folio-paperclip">
+            <PaperclipSVG />
+          </div>
+          <div className="folio-binderclip">
+            <BinderClipSVG />
+          </div>
+        </motion.div>
+      </button>
+
+      <div className="book-caption">
+        <p className="book-caption-text">{item.summary}</p>
+        <div className="book-caption-actions">
+          <button
+            type="button"
+            className="work-row-action"
+            onClick={(e) => {
+              const cardBtn = e.currentTarget.closest('.folio-pedestal')?.querySelector('.folio-stage-btn');
+              onOpen(cardBtn ? cardBtn.getBoundingClientRect() : null);
+            }}
+          >
+            {copy.openNotes} +
+          </button>
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="work-row-action"
+          >
+            {item.linkLabel}
+          </a>
+          {item.liveUrl && (
+            <a
+              href={item.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="work-row-action"
+            >
+              {copy.liveDemo}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function WorkSection({ copy }) {
+  const items = copy.items;
+  const [openState, setOpenState] = useState(null); // { idx, dx, dy, scale }
+  const [lightboxSrc, setLightboxSrc] = useState(null);
+
+  const openFolio = (idx, rect) => {
+    let dx = 0;
+    let dy = 60;
+    let scale = 0.42;
+
+    if (rect && typeof window !== 'undefined') {
+      const cardCx = rect.left + rect.width / 2;
+      const cardCy = rect.top + rect.height / 2;
+      dx = cardCx - window.innerWidth / 2;
+      dy = cardCy - window.innerHeight / 2;
+      scale = Math.max(0.32, Math.min(0.55, rect.width / Math.min(920, window.innerWidth * 0.9)));
+    }
+
+    setLightboxSrc(null);
+    setOpenState({ idx, dx, dy, scale });
+  };
+
+  const closeFolio = () => {
+    setLightboxSrc(null);
+    setOpenState(null);
   };
 
   useEffect(() => {
-    if (openIdx === null) return;
+    if (!openState) return;
     const onKey = (e) => {
       if (e.key === 'Escape') {
         if (lightboxSrc) setLightboxSrc(null);
-        else closeBook();
-      }
-      if (!lightboxSrc) {
-        if (e.key === 'ArrowRight' && pageIdx < 1) turnPage(pageIdx + 1);
-        if (e.key === 'ArrowLeft' && pageIdx > 0) turnPage(pageIdx - 1);
+        else closeFolio();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openIdx, pageIdx, flipping, lightboxSrc]);
+  }, [openState, lightboxSrc]);
 
-  const activeBook = openIdx !== null ? items[openIdx] : null;
-  const activePalette = openIdx !== null ? BOOK_PALETTES[openIdx % BOOK_PALETTES.length] : null;
-  const currentImg = activeBook ? activeBook.images[pageIdx] || activeBook.images[0] : null;
+  const activeItem = openState !== null ? items[openState.idx] : null;
+  const activeTheme = openState !== null ? FOLIO_THEMES[openState.idx % FOLIO_THEMES.length] : null;
 
   return (
     <section id="work" className="work-section">
@@ -71,175 +243,117 @@ export default function WorkSection({ copy }) {
           <h2 className="section-title">{copy.title}</h2>
         </div>
 
-        <div className="books-gallery">
-          {items.map((item, idx) => {
-            const palette = BOOK_PALETTES[idx % BOOK_PALETTES.length];
-            return (
-              <div key={item.id} className="book-pedestal">
-                <button
-                  type="button"
-                  className="book-obj-wrap"
-                  onClick={() => openBook(idx)}
-                  aria-label={`${item.title} — ${copy.openNotes}`}
-                >
-                  <div className="book-obj">
-                    <div
-                      className="book-obj-spine"
-                      style={{ backgroundColor: palette.spine, color: palette.accent }}
-                    >
-                      <span>{item.title}</span>
-                    </div>
-
-                    <div className="book-obj-pages" aria-hidden="true" />
-
-                    <div
-                      className="book-obj-back"
-                      style={{ backgroundColor: palette.spine }}
-                      aria-hidden="true"
-                    />
-
-                    <div
-                      className="book-obj-cover"
-                      style={{ backgroundColor: palette.cover, color: palette.ink }}
-                    >
-                      <div className="book-binding-groove" aria-hidden="true" />
-
-                      <div className="book-cover-media">
-                        <img
-                          src={item.images[0]}
-                          alt={item.title}
-                          className="book-cover-img"
-                          loading="lazy"
-                        />
-                      </div>
-
-                      <div className="book-cover-mid">
-                        <h3 className="book-cover-title">{item.title}</h3>
-                        <p className="book-cover-sub">{item.subtitle}</p>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-
-                <div className="book-caption">
-                  <p className="book-caption-text">{item.summary}</p>
-                  <div className="book-caption-actions">
-                    <button
-                      type="button"
-                      className="work-row-action"
-                      onClick={() => openBook(idx)}
-                    >
-                      {copy.openNotes} +
-                    </button>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="work-row-action"
-                    >
-                      {item.linkLabel}
-                    </a>
-                    {item.liveUrl && (
-                      <a
-                        href={item.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="work-row-action"
-                      >
-                        {copy.liveDemo}
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="folios-gallery">
+          {items.map((item, idx) => (
+            <FrostedFolioCard
+              key={item.id}
+              item={item}
+              theme={FOLIO_THEMES[idx % FOLIO_THEMES.length]}
+              copy={copy}
+              isHidden={openState?.idx === idx}
+              onOpen={(rect) => openFolio(idx, rect)}
+            />
+          ))}
         </div>
       </div>
 
-      {/* 3D Zoom-In Opening Multi-Page Case-Study Book Reader */}
-      {activeBook && (
-        <div
-          className={`book-zoom-backdrop ${bookOpened ? 'book-zoom-backdrop--open' : ''}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeBook.title}
-          onClick={closeBook}
-        >
-          <button
-            type="button"
-            className="book-close-floating"
-            onClick={closeBook}
-            aria-label={copy.closeNotes}
+      {/* True Card-to-Center Launch + 3D Cover Swing-Open Modal */}
+      <AnimatePresence>
+        {activeItem && activeTheme && openState && (
+          <motion.div
+            className="folio-modal-backdrop folio-modal-backdrop--open"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeItem.title}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28 }}
+            onClick={closeFolio}
           >
-            ×
-          </button>
-
-          <div
-            className={`book-3d-stage ${bookOpened ? 'book-3d-stage--open' : ''}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Right Page — Case Study Content + Mobile Visual + Page Controls */}
-            <div className={`book-page-right ${flipping ? 'book-page--flipping' : ''}`}>
-              <div className="book-page-gutter" aria-hidden="true" />
-              <div className="book-page-inner">
-                {/* Mobile-only visual & title header (since left hinged cover hides on <= 720px) */}
-                <div className="book-mobile-header">
-                  <button
-                    type="button"
-                    className="book-open-visual-btn"
-                    onClick={() => setLightboxSrc(currentImg)}
-                    aria-label={copy.zoomHint}
-                  >
-                    <img
-                      src={currentImg}
-                      alt={activeBook.title}
-                      className="book-open-img"
-                    />
-                  </button>
-                  <h3 className="book-mobile-title">{activeBook.title}</h3>
-                  <p className="book-left-sub">{activeBook.subtitle}</p>
-                </div>
-
-                <span className="book-page-step mono-label" lang="en">
-                  {pageIdx + 1} / 2
-                </span>
-
-                {pageIdx === 0 ? (
-                  <div className="book-case-sections">
-                    <div className="book-case-block">
-                      <h4 className="book-case-heading">{copy.sectionLabels.problem}</h4>
-                      <p className="book-case-text">{activeBook.caseStudy.problem}</p>
-                    </div>
-
-                    <div className="book-case-block">
-                      <h4 className="book-case-heading">{copy.sectionLabels.approach}</h4>
-                      <p className="book-case-text">{activeBook.caseStudy.approach}</p>
+            {/* Step 1: Launches from the exact clicked card's position to screen center */}
+            <motion.div
+              className="folio-open-stage folio-open-stage--open"
+              style={{ perspective: 2000 }}
+              initial={{ x: openState.dx, y: openState.dy, scale: openState.scale, opacity: 0.9 }}
+              animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+              exit={{ x: openState.dx, y: openState.dy, scale: openState.scale, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 210, damping: 25 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="folio-3d-open-book">
+                {/* Step 2: Full-size 3D frosted front cover starts CLOSED (0deg) over the sheet and swings wide open (-165deg) around its left spine! */}
+                <motion.div
+                  className="folio-3d-cover-hinge"
+                  style={{
+                    '--folio-tint': activeTheme.tint,
+                    '--folio-deep': activeTheme.tintDeep,
+                  }}
+                  initial={{ rotateY: 0 }}
+                  animate={{ rotateY: -162 }}
+                  exit={{ rotateY: 0 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 115,
+                    damping: 19,
+                    delay: 0.2,
+                  }}
+                  aria-hidden="true"
+                >
+                  {/* Outer front face visible while flying to center & starting to swing */}
+                  <div className="folio-hinge-front">
+                    <div className="folio-ribbed-spine" />
+                    <div className="folio-cover-content">
+                      <div className="folio-cover-head">
+                        <span className="folio-file-tag" lang="en">
+                          {copy.filePrefix} {activeItem.index}
+                        </span>
+                      </div>
+                      <div className="folio-cover-thumb" style={{ maxWidth: 420 }}>
+                        <img
+                          src={activeItem.images[0]}
+                          alt=""
+                          className="folio-cover-thumb-img"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="folio-cover-title" style={{ fontSize: 32 }}>
+                          {activeItem.title}
+                        </h3>
+                        <p className="folio-cover-sub">{activeItem.subtitle}</p>
+                      </div>
                     </div>
                   </div>
-                ) : (
-                  <div className="book-case-sections">
-                    <div className="book-case-block">
-                      <h4 className="book-case-heading">{copy.sectionLabels.highlights}</h4>
-                      <ul className="book-highlights-list">
-                        {activeBook.caseStudy.highlights.map((point, i) => (
-                          <li key={i}>{point}</li>
-                        ))}
-                      </ul>
+
+                  {/* Inner frosted polycarbonate back face visible once swung left */}
+                  <div className="folio-hinge-back">
+                    <div className="folio-ribbed-spine" />
+                  </div>
+                </motion.div>
+
+                {/* Lined archival white sheet revealed as the 3D cover swings open */}
+                <div className="folio-open-sheet">
+                  <div className="folio-open-top">
+                    <div>
+                      <span className="mono-label" lang="en">
+                        {copy.filePrefix} {activeItem.index}
+                      </span>
+                      <h3 className="folio-open-title">{activeItem.title}</h3>
+                      <p className="folio-open-sub">{activeItem.subtitle}</p>
                     </div>
 
-                    <div className="book-external-links">
+                    <div className="folio-open-links">
                       <a
-                        href={activeBook.url}
+                        href={activeItem.url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="editorial-link"
                       >
-                        {activeBook.linkLabel}
+                        {activeItem.linkLabel}
                       </a>
-                      {activeBook.liveUrl && (
+                      {activeItem.liveUrl && (
                         <a
-                          href={activeBook.liveUrl}
+                          href={activeItem.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="editorial-link"
@@ -249,109 +363,133 @@ export default function WorkSection({ copy }) {
                       )}
                     </div>
                   </div>
-                )}
 
-                <div className="book-page-nav">
-                  <button
-                    type="button"
-                    className="book-nav-btn"
-                    disabled={pageIdx === 0}
-                    onClick={() => turnPage(pageIdx - 1)}
-                  >
-                    ← {copy.prevPage}
-                  </button>
-
-                  {pageIdx === 0 ? (
-                    <button
-                      type="button"
-                      className="book-nav-btn book-nav-btn--primary"
-                      onClick={() => turnPage(1)}
-                    >
-                      {copy.nextPage} →
-                    </button>
-                  ) : (
-                    <a
-                      href={activeBook.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="book-nav-btn book-nav-btn--primary"
-                    >
-                      {activeBook.linkLabel}
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* 3D Hinged Hardcover -> Left Spread Page with Click-to-Zoom Visual */}
-            <div className="book-cover-hinge">
-              <div
-                className="book-cover-front"
-                style={{ backgroundColor: activePalette.cover, color: activePalette.ink }}
-              >
-                <div className="book-binding-groove" aria-hidden="true" />
-                <div className="book-cover-media">
-                  <img src={activeBook.images[0]} alt={activeBook.title} className="book-cover-img" />
-                </div>
-                <div>
-                  <h3 className="book-cover-title">{activeBook.title}</h3>
-                  <p className="book-cover-sub">{activeBook.subtitle}</p>
-                </div>
-              </div>
-
-              <div className={`book-cover-inside ${flipping ? 'book-page--flipping' : ''}`}>
-                <div className="book-page-gutter-left" aria-hidden="true" />
-                <div className="book-page-inner">
-                  <button
-                    type="button"
-                    className="book-open-visual-btn"
-                    onClick={() => setLightboxSrc(currentImg)}
-                    title={copy.zoomHint}
-                    aria-label={copy.zoomHint}
-                  >
-                    <img
-                      src={currentImg}
-                      alt={activeBook.title}
-                      className="book-open-img"
-                    />
-                  </button>
-
-                  <div style={{ marginTop: 'auto' }}>
-                    <h3 className="book-left-title">{activeBook.title}</h3>
-                    <p className="book-left-sub">{activeBook.subtitle}</p>
+                  {/* Step 3: Polaroid screenshots fan into place as the cover opens */}
+                  <div className="folio-polaroids">
+                    {activeItem.images.map((imgSrc, i) => (
+                      <motion.button
+                        key={imgSrc}
+                        type="button"
+                        className="folio-polaroid"
+                        initial={{ opacity: 0, y: 28, scale: 0.9, rotate: 0 }}
+                        animate={{ opacity: 1, y: 0, scale: 1, rotate: i === 0 ? -1.6 : 1.6 }}
+                        whileHover={{ y: -6, rotate: 0, scale: 1.02 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 220,
+                          damping: 22,
+                          delay: 0.34 + i * 0.1,
+                        }}
+                        onClick={() => setLightboxSrc(imgSrc)}
+                        title={copy.zoomHint}
+                        aria-label={`${activeItem.title} — ${copy.zoomHint}`}
+                      >
+                        <div className="folio-polaroid-well">
+                          <img
+                            src={imgSrc}
+                            alt={`${activeItem.title} ${i + 1}`}
+                            className="folio-polaroid-img"
+                          />
+                        </div>
+                        <div className="folio-polaroid-foot">
+                          <span className="folio-polaroid-name">{activeItem.title}</span>
+                          <span className="folio-polaroid-num" lang="en">
+                            {copy.viewPrefix} 0{i + 1}
+                          </span>
+                        </div>
+                      </motion.button>
+                    ))}
                   </div>
+
+                  {/* Mini case study */}
+                  <motion.div
+                    className="folio-case-grid"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.44 }}
+                  >
+                    <div className="book-case-block">
+                      <h4 className="book-case-heading">{copy.sectionLabels.problem}</h4>
+                      <p className="book-case-text">{activeItem.caseStudy.problem}</p>
+                    </div>
+
+                    <div className="book-case-block">
+                      <h4 className="book-case-heading">{copy.sectionLabels.approach}</h4>
+                      <p className="book-case-text">{activeItem.caseStudy.approach}</p>
+                    </div>
+
+                    <div className="book-case-block folio-case-full">
+                      <h4 className="book-case-heading">{copy.sectionLabels.highlights}</h4>
+                      <ul className="book-highlights-list">
+                        {activeItem.caseStudy.highlights.map((pt, i) => (
+                          <li key={i}>{pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </motion.div>
+
+                  {/* Binder clip physically unclips from right edge down to bottom-right */}
+                  <motion.div
+                    className="folio-binderclip folio-binderclip--unclipped"
+                    initial={{ x: 32, y: -180, rotate: 0, opacity: 1 }}
+                    animate={{ x: 0, y: 0, rotate: -18, opacity: 0.92 }}
+                    transition={{ type: 'spring', stiffness: 170, damping: 18, delay: 0.16 }}
+                  >
+                    <BinderClipSVG />
+                  </motion.div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Clean Click-to-Zoom Lightbox */}
-      {lightboxSrc && (
-        <div
-          className="lightbox-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.closeLightbox}
-          onClick={() => setLightboxSrc(null)}
-        >
-          <button
-            type="button"
-            className="book-close-floating"
-            onClick={() => setLightboxSrc(null)}
+              <motion.button
+                type="button"
+                className="folio-close-clean"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.36 }}
+                onClick={closeFolio}
+              >
+                {copy.closeNotes} ×
+              </motion.button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Full-screen Click-to-Zoom Lightbox */}
+      <AnimatePresence>
+        {lightboxSrc && (
+          <motion.div
+            className="lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
             aria-label={copy.closeLightbox}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setLightboxSrc(null)}
           >
-            ×
-          </button>
-          <img
-            src={lightboxSrc}
-            alt={activeBook?.title || ''}
-            className="lightbox-img"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
+            <button
+              type="button"
+              className="book-close-floating"
+              onClick={() => setLightboxSrc(null)}
+              aria-label={copy.closeLightbox}
+            >
+              ×
+            </button>
+            <motion.img
+              src={lightboxSrc}
+              alt={activeItem?.title || ''}
+              className="lightbox-img"
+              initial={{ scale: 0.88, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

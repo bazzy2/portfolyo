@@ -15,6 +15,7 @@ export const CONTENT = {
   tr: {
     meta: {
       title: 'Barış Kıymetli — Web Tasarımı & Kodlama',
+      awayTitle: 'Nereye gittin? Geri gel 👀 — Barış Kıymetli',
       description:
         'Barış Kıymetli — Web Tasarımı ve Kodlama. Modern UI/UX tasarım, erişilebilir arayüzler ve hızlı frontend geliştirme.',
     },
@@ -31,6 +32,14 @@ export const CONTENT = {
         { id: 'about', label: 'Hakkımda' },
         { id: 'contact', label: 'İletişim' },
       ],
+      railItems: [
+        { id: 'hero', label: 'Ana Sayfa' },
+        { id: 'work', label: 'Projeler' },
+        { id: 'about', label: 'Hakkımda' },
+        { id: 'outside', label: 'Dışarıda' },
+        { id: 'contact', label: 'İletişim' },
+      ],
+      backToTop: 'Yukarı çık',
     },
     hero: {
       headline: 'Sade, işlevsel ve akılda kalıcı web arayüzleri tasarlayıp kodluyorum.',
@@ -50,13 +59,15 @@ export const CONTENT = {
     },
     work: {
       title: 'Projeler',
-      openNotes: 'Kitabı aç',
-      closeNotes: 'Kapat',
+      openNotes: 'Dosyayı aç',
+      closeNotes: 'Dosyayı kapat',
       liveDemo: 'Canlı Demo ↗',
       prevPage: 'Önceki sayfa',
       nextPage: 'Sonraki sayfa',
       zoomHint: 'Büyütmek için görsele tıkla',
       closeLightbox: 'Görseli kapat',
+      filePrefix: 'DOSYA',
+      viewPrefix: 'GÖRÜNÜM',
       sectionLabels: {
         problem: 'Problem / Amaç',
         approach: 'Yaklaşım & Çözüm',
@@ -170,6 +181,56 @@ export const CONTENT = {
         },
       ],
     },
+    outside: {
+      title: 'Bazen Dışarı Çıkıyorum',
+      subtitle:
+        'Sadece monitör karşısında yaşamıyorum; arada gerçek dünyaya karışıp sahadan notlar topluyorum.',
+      zoomLabel: 'Büyüt ↗',
+      tabListLabel: 'Fotoğraf seçimi',
+      closeLightbox: 'Görseli kapat',
+      entries: [
+        {
+          id: 'aselsan-2026',
+          index: '01',
+          title: 'ASELSAN Teknik Gezisi',
+          meta: 'Ekim 2026 — Ankara',
+          summary:
+            'Üniversite ekibiyle Ankara’ya düzenlediğimiz teknik gezide ASELSAN yerleşkesini, Millet Kütüphanesi’ni ve Anıtkabir’i ziyaret ettik.',
+          items: [
+            {
+              src: '/images/aselsan-1.jpg',
+              name: 'ASELSAN Yerleşkesi',
+              caption: 'Ekipçe ASELSAN girişinde hatıra karesi.',
+            },
+            {
+              src: '/images/aselsan-2.jpg',
+              name: 'Kampüs Avlusu',
+              caption: 'Yerleşke turu sırasında güneşli avlu mimarisi.',
+            },
+            {
+              src: '/images/aselsan-3.jpg',
+              name: 'Anıtkabir Meydanı',
+              caption: 'Ankara programının en anlamlı durağı.',
+            },
+            {
+              src: '/images/aselsan-4.jpg',
+              name: 'Millet Kütüphanesi',
+              caption: 'Cihannüma Salonu’nun kubbesi ve küresi.',
+            },
+            {
+              src: '/images/aselsan-5.jpg',
+              name: 'Anıtkabir Mozolesi',
+              caption: 'İkindi ışığında tören alanı ve mozole.',
+            },
+            {
+              src: '/images/aselsan-6.gif',
+              name: 'Konferans Salonu',
+              caption: 'ASELSAN sunumunda arkadan sadece omzum çıkmış.',
+            },
+          ],
+        },
+      ],
+    },
     contact: {
       leadMuted: 'Aklında bir proje mi var?',
       leadBold: 'Birlikte çalışalım.',
@@ -197,6 +258,7 @@ export const CONTENT = {
   en: {
     meta: {
       title: 'Barış Kıymetli — Web Design & Coding',
+      awayTitle: 'Hey, come back! 👀 — Barış Kıymetli',
       description:
         'Barış Kıymetli — Web Design & Coding. Modern UI/UX design, accessible interfaces, and fast frontend engineering.',
     },
@@ -213,6 +275,14 @@ export const CONTENT = {
         { id: 'about', label: 'About' },
         { id: 'contact', label: 'Contact' },
       ],
+      railItems: [
+        { id: 'hero', label: 'Home' },
+        { id: 'work', label: 'Work' },
+        { id: 'about', label: 'About' },
+        { id: 'outside', label: 'Outside' },
+        { id: 'contact', label: 'Contact' },
+      ],
+      backToTop: 'Back to top',
     },
     hero: {
       headline: 'Designing and coding clear, functional, memorable web interfaces.',
@@ -232,13 +302,15 @@ export const CONTENT = {
     },
     work: {
       title: 'Projects',
-      openNotes: 'Open book',
-      closeNotes: 'Close',
+      openNotes: 'Open file',
+      closeNotes: 'Close file',
       liveDemo: 'Live Demo ↗',
       prevPage: 'Previous page',
       nextPage: 'Next page',
       zoomHint: 'Click image to enlarge',
       closeLightbox: 'Close image',
+      filePrefix: 'FILE',
+      viewPrefix: 'VIEW',
       sectionLabels: {
         problem: 'Problem / Goal',
         approach: 'Approach & Solution',
@@ -349,6 +421,56 @@ export const CONTENT = {
           num: '05',
           label: 'Languages & Status',
           value: 'Turkish (Native) · English B2/C1 — Open for freelance',
+        },
+      ],
+    },
+    outside: {
+      title: 'Proof I Touch Grass',
+      subtitle:
+        'I don’t just live behind a monitor; occasionally stepping out to see how things work in the real world.',
+      zoomLabel: 'Enlarge ↗',
+      tabListLabel: 'Photo selector',
+      closeLightbox: 'Close image',
+      entries: [
+        {
+          id: 'aselsan-2026',
+          index: '01',
+          title: 'ASELSAN Technical Trip',
+          meta: 'October 2026 — Ankara',
+          summary:
+            'Visited the ASELSAN campus, the Presidential National Library, and Anıtkabir during our university technical trip to Ankara.',
+          items: [
+            {
+              src: '/images/aselsan-1.jpg',
+              name: 'ASELSAN Campus',
+              caption: 'Group snapshot at the ASELSAN entrance.',
+            },
+            {
+              src: '/images/aselsan-2.jpg',
+              name: 'Campus Courtyard',
+              caption: 'Afternoon light across the building facade.',
+            },
+            {
+              src: '/images/aselsan-3.jpg',
+              name: 'Anıtkabir Plaza',
+              caption: 'The most meaningful stop of our Ankara itinerary.',
+            },
+            {
+              src: '/images/aselsan-4.jpg',
+              name: 'National Library',
+              caption: 'Looking up at the Cihannüma Reading Hall dome.',
+            },
+            {
+              src: '/images/aselsan-5.jpg',
+              name: 'Anıtkabir Mausoleum',
+              caption: 'Ceremonial plaza in late afternoon sun.',
+            },
+            {
+              src: '/images/aselsan-6.gif',
+              name: 'Conference Hall',
+              caption: 'Spotted my shoulder in the back row of the ASELSAN talk.',
+            },
+          ],
         },
       ],
     },
