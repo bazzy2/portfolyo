@@ -32,6 +32,11 @@ create trigger trg_posts_updated_at
 -- Enable Row Level Security
 alter table public.posts enable row level security;
 
+-- Explicit table grants for Supabase API roles
+grant usage on schema public to anon, authenticated;
+grant select on table public.posts to anon;
+grant select, insert, update, delete on table public.posts to authenticated;
+
 -- Public visitors can read only published posts
 drop policy if exists "Public can read published posts" on public.posts;
 create policy "Public can read published posts"
