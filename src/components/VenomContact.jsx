@@ -644,10 +644,10 @@ export default function VenomContact({ copy, theme, lang = 'tr' }) {
                   </p>
                 )}
 
-                <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                   <button
                     type="submit"
-                    className="editorial-link"
+                    className="contact-submit-btn"
                     disabled={sendStatus === 'sending'}
                   >
                     <span>
