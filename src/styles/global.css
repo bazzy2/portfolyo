@@ -512,7 +512,7 @@ button {
 
 .folios-gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(28px, 4vw, 52px);
   align-items: start;
 }

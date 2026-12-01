@@ -14,7 +14,6 @@ const COPY = {
       kbdmousepad: 'KbdMousePad — C# ve Raw Input ile 1000Hz sanal Xbox kolu.',
       yoresepeti: 'YöreSepeti — Figma’da 13 ekranlık mobil e-ticaret tasarımı.',
       'terminal-valor': 'Terminal Valor — Saf HTML/CSS/JS oyun içi masaüstü arayüzü.',
-      'baris-insaat': 'Barış İnşaat — Kurumsal kimlik, afiş, broşür ve kartvizit.',
     },
     about: {
       '01': 'Ortalama 3.91, her yerde bulamazsın.',
@@ -45,7 +44,6 @@ const COPY = {
       kbdmousepad: 'KbdMousePad — 1000Hz virtual Xbox mapper in C# & Raw Input.',
       yoresepeti: 'YöreSepeti — 13-screen mobile e-commerce UI in Figma.',
       'terminal-valor': 'Terminal Valor — Zero-dependency in-game desktop UI.',
-      'baris-insaat': 'Barış İnşaat — Brand identity, poster, brochure & cards.',
     },
     about: {
       '01': '3.91 GPA — you won’t find that everywhere.',
