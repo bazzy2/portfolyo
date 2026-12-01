@@ -1,57 +1,69 @@
 import { useEffect, useRef, useState } from 'react';
 
+const ASOL_API_URL = 'https://asol-chat.notbaristr24.workers.dev';
+
 const COPY = {
   tr: {
-    intro: 'Ben Asol.',
+    intro: 'Ben Asol. Sohbet için tıkla.',
     portrait: 'Çok yakışıklı adamdır.',
-    cv: 'Tek tıkla PDF. Boş laf yok, doğrudan özgeçmiş.',
+    cv: 'Tek tıkla PDF. Doğrudan özgeçmiş.',
     contactBtn: 'İş konuşacaksan doğru yerdesin.',
     workBtn: 'Laf değil icraat burada.',
     kinetic: 'İyi söz.',
     projects: {
-      kbdmousepad:
-        'KbdMousePad: C# ve Windows Raw Input ile 1000Hz gecikmesiz sanal Xbox kolu. Mouse hissini bozmadan oyun oynamak için sıfırdan yazıldı.',
-      yoresepeti:
-        'YöreSepeti: Dağınık yöresel ürün uygulamalarına tepki olarak Figma’da bileşen tabanlı, 13 ekranlık sade bir mobil alışveriş akışı.',
-      'terminal-valor':
-        'Terminal Valor: Oyun içi masaüstü, sürüklenebilir pencereler ve komut terminali. FPS düşürmesin diye sıfır bağımlılıkla saf HTML, CSS ve JS.',
+      kbdmousepad: 'KbdMousePad — C# ve Raw Input ile 1000Hz sanal Xbox kolu.',
+      yoresepeti: 'YöreSepeti — Figma’da 13 ekranlık mobil e-ticaret tasarımı.',
+      'terminal-valor': 'Terminal Valor — Saf HTML/CSS/JS oyun içi masaüstü arayüzü.',
+      'baris-insaat': 'Barış İnşaat — Kurumsal kimlik, afiş, broşür ve kartvizit.',
     },
     about: {
       '01': 'Ortalama 3.91, her yerde bulamazsın.',
-      '02': 'Sadece kod değil; tasarım gözüyle hem UI hem frontend çıkarır.',
-      '03': 'Figma’da çerçeveyi çizer, Photoshop ve Illustrator’da detayı bitirir.',
-      '04': 'Temiz HTML, modern CSS, JS ve React. Şişkin şablon yok.',
-      '05': 'İngilizce B2/C1, freelance ve staj tekliflerine açık.',
+      '02': 'Hem UI tasarım hem frontend geliştirme.',
+      '03': 'Figma, Photoshop, Illustrator ve XD.',
+      '04': 'Temiz HTML, modern CSS, JS ve React.',
+      '05': 'İngilizce B2/C1 — staj ve freelance’e açık.',
     },
-    outside: 'Arada monitörden kalkıp sahaya da iniyor. ASELSAN Ankara gezisinden kareler.',
-    blog: '8 Şubat – 4 Haziran arası yazılım şirketinde staj arıyor, güncel notlar burada.',
-    footer: 'Sayfanın sonu. Hâlâ buradaysan artık bir mesaj at.',
+    outside: 'ASELSAN Ankara teknik gezisinden kareler.',
+    blog: '8 Şubat – 4 Haziran arası staj notları.',
+    footer: 'Sayfanın sonu. Sorun varsa bana tıkla.',
+    chatTitle: 'Asol',
+    chatSub: 'Barış’ın portfolyo asistanı',
+    chatWelcome: 'Ben Asol. Barış, projeleri, staj durumu veya iletişim hakkında sorabilirsin.',
+    chatPlaceholder: 'Barış hakkında bir şey sor...',
+    chatSend: 'Gönder',
+    chatQuick: ['Staj durumu?', 'Projelerini anlat', 'Nasıl ulaşırım?'],
+    chatGoContact: 'İletişim formu ↓',
   },
   en: {
-    intro: 'I’m Asol.',
+    intro: 'I’m Asol. Click to chat.',
     portrait: 'Good-looking guy, honestly.',
-    cv: 'One-click PDF. Straight to the resume.',
+    cv: 'One-click PDF resume.',
     contactBtn: 'Ready to talk work? Right here.',
     workBtn: 'Skip the talk, see the work.',
     kinetic: 'Good line.',
     projects: {
-      kbdmousepad:
-        'KbdMousePad: Built from scratch in C# with Windows Raw Input for 1000Hz virtual Xbox control without losing mouse precision.',
-      yoresepeti:
-        'YöreSepeti: A 13-screen component-driven Figma mobile e-commerce flow built to fix cluttered regional food apps.',
-      'terminal-valor':
-        'Terminal Valor: In-game desktop OS, draggable windows, and command terminal built in pure zero-dependency HTML, CSS, and JS.',
+      kbdmousepad: 'KbdMousePad — 1000Hz virtual Xbox mapper in C# & Raw Input.',
+      yoresepeti: 'YöreSepeti — 13-screen mobile e-commerce UI in Figma.',
+      'terminal-valor': 'Terminal Valor — Zero-dependency in-game desktop UI.',
+      'baris-insaat': 'Barış İnşaat — Brand identity, poster, brochure & cards.',
     },
     about: {
       '01': '3.91 GPA — you won’t find that everywhere.',
-      '02': 'Not just code — handles both UI design and frontend.',
-      '03': 'Frames in Figma, finishes the details in Photoshop and Illustrator.',
-      '04': 'Clean HTML, modern CSS, JS, and React. No bloated templates.',
-      '05': 'English B2/C1 — open for internships and freelance.',
+      '02': 'Handles both UI design and frontend.',
+      '03': 'Figma, Photoshop, Illustrator, and XD.',
+      '04': 'Clean HTML, modern CSS, JS, and React.',
+      '05': 'English B2/C1 — open for internships & freelance.',
     },
-    outside: 'Stepping away from the monitor once in a while. Shots from the ASELSAN Ankara trip.',
-    blog: 'Looking for an internship at a software company (Feb 8 – Jun 4). Latest notes here.',
-    footer: 'End of the page. Still here? Might as well send a message.',
+    outside: 'Shots from the ASELSAN Ankara technical trip.',
+    blog: 'Internship notes (Feb 8 – Jun 4).',
+    footer: 'End of the page. Click me if you have a question.',
+    chatTitle: 'Asol',
+    chatSub: 'Barış’s portfolio assistant',
+    chatWelcome: 'I’m Asol. Ask me about Barış, his projects, internship dates, or contact info.',
+    chatPlaceholder: 'Ask something about Barış...',
+    chatSend: 'Send',
+    chatQuick: ['Internship?', 'Tell me about projects', 'Contact info'],
+    chatGoContact: 'Contact form ↓',
   },
 };
 
@@ -120,10 +132,27 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
   const canvasRef = useRef(null);
   const orbBtnRef = useRef(null);
   const bubbleRef = useRef(null);
+  const chatEndRef = useRef(null);
   const [bubbleText, setBubbleText] = useState(() => (COPY[lang] || COPY.tr).intro);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [chatSending, setChatSending] = useState(false);
+  const [chatMessages, setChatMessages] = useState(() => [
+    { role: 'model', text: (COPY[lang] || COPY.tr).chatWelcome },
+  ]);
   const hideTimerRef = useRef(null);
   const langRef = useRef(lang);
+  const chatOpenRef = useRef(false);
   const introDoneRef = useRef(false);
+
+  useEffect(() => {
+    chatOpenRef.current = chatOpen;
+    if (chatOpen) setBubbleText('');
+  }, [chatOpen]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages, chatOpen]);
 
   useEffect(() => {
     langRef.current = lang;
@@ -131,6 +160,57 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
       setBubbleText((COPY[lang] || COPY.tr).intro);
     }
   }, [lang]);
+
+  const sendToAsol = async (textToSend) => {
+    const clean = textToSend.trim();
+    if (!clean || chatSending) return;
+    const userMsg = { role: 'user', text: clean };
+    const nextHistory = [...chatMessages, userMsg];
+    setChatMessages(nextHistory);
+    setChatInput('');
+    setChatSending(true);
+
+    try {
+      const res = await fetch(ASOL_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: clean,
+          history: chatMessages.slice(-6),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data?.reply) {
+        setChatMessages((prev) => [...prev, { role: 'model', text: data.reply }]);
+      } else if (res.status === 503) {
+        setChatMessages((prev) => [
+          ...prev,
+          {
+            role: 'model',
+            text:
+              lang === 'tr'
+                ? 'API anahtarı henüz bağlanmadı. Şimdilik iletişim formundan Barış’a ulaşabilirsin.'
+                : 'API key is not connected yet. You can reach Barış via the contact form.',
+          },
+        ]);
+      } else {
+        throw new Error('Request failed');
+      }
+    } catch {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          role: 'model',
+          text:
+            lang === 'tr'
+              ? 'Bağlantı kurulamadı. İstersen doğrudan iletişim formundan yazabilirsin.'
+              : 'Could not connect right now. Feel free to use the contact form directly.',
+        },
+      ]);
+    } finally {
+      setChatSending(false);
+    }
+  };
 
   // Initial greeting on load: "Ben Asol." while waving for ~3.6 seconds
   useEffect(() => {
@@ -201,8 +281,8 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     }));
 
     const updateContextFromTarget = (target) => {
-      // If Lightbox or Blog reader is open, stay quiet
-      if (document.querySelector('.lightbox-backdrop, .blog-modal-backdrop')) {
+      // If chat panel, Lightbox, or Blog reader is open, stay quiet
+      if (chatOpenRef.current || document.querySelector('.lightbox-backdrop, .blog-modal-backdrop')) {
         setBubbleText('');
         return;
       }
@@ -210,7 +290,9 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
       if (
         target &&
         typeof target.closest === 'function' &&
-        (target.closest('.venom-follower-bubble') || target.closest('.venom-follower-hitbox'))
+        (target.closest('.venom-follower-bubble') ||
+          target.closest('.venom-follower-hitbox') ||
+          target.closest('.asol-chat-panel'))
       ) {
         return;
       }
@@ -527,7 +609,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     };
   }, []);
 
-  const fallbackAria = (COPY[lang] || COPY.tr).intro;
+  const d = COPY[lang] || COPY.tr;
 
   return (
     <>
@@ -535,9 +617,9 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
       <button
         ref={bubbleRef}
         type="button"
-        className={`venom-follower-bubble ${bubbleText ? 'is-visible' : ''}`}
-        onClick={onCatch}
-        tabIndex={bubbleText ? 0 : -1}
+        className={`venom-follower-bubble ${bubbleText && !chatOpen ? 'is-visible' : ''}`}
+        onClick={() => setChatOpen(true)}
+        tabIndex={bubbleText && !chatOpen ? 0 : -1}
       >
         {bubbleText}
       </button>
@@ -545,10 +627,95 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         ref={orbBtnRef}
         type="button"
         className="venom-follower-hitbox"
-        onClick={onCatch}
-        aria-label={fallbackAria}
-        title={fallbackAria}
+        onClick={() => setChatOpen((o) => !o)}
+        aria-label={d.intro}
+        title={d.intro}
       />
+
+      {chatOpen && (
+        <aside className="asol-chat-panel" role="dialog" aria-label="Asol Chat">
+          <div className="asol-chat-head">
+            <div>
+              <strong className="asol-chat-name">{d.chatTitle}</strong>
+              <span className="asol-chat-sub">{d.chatSub}</span>
+            </div>
+            <div className="asol-chat-head-actions">
+              <button
+                type="button"
+                className="asol-chat-link"
+                onClick={() => {
+                  setChatOpen(false);
+                  onCatch?.();
+                }}
+              >
+                {d.chatGoContact}
+              </button>
+              <button
+                type="button"
+                className="asol-chat-close"
+                onClick={() => setChatOpen(false)}
+                aria-label="Kapat"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div className="asol-chat-body">
+            {chatMessages.map((m, i) => (
+              <div
+                key={i}
+                className={`asol-msg ${m.role === 'user' ? 'asol-msg--user' : 'asol-msg--bot'}`}
+              >
+                {m.text}
+              </div>
+            ))}
+            {chatSending && <div className="asol-msg asol-msg--bot">...</div>}
+            <div ref={chatEndRef} />
+          </div>
+
+          {chatMessages.length <= 2 && (
+            <div className="asol-quick-row">
+              {d.chatQuick.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="asol-quick-chip"
+                  disabled={chatSending}
+                  onClick={() => sendToAsol(q)}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form
+            className="asol-chat-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendToAsol(chatInput);
+            }}
+          >
+            <input
+              type="text"
+              className="asol-chat-input"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              placeholder={d.chatPlaceholder}
+              maxLength={300}
+              disabled={chatSending}
+            />
+            <button
+              type="submit"
+              className="asol-chat-send"
+              disabled={chatSending || !chatInput.trim()}
+            >
+              {d.chatSend}
+            </button>
+          </form>
+        </aside>
+      )}
     </>
   );
 }

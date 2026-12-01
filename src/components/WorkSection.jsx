@@ -14,6 +14,10 @@ const FOLIO_THEMES = [
     tint: 'rgba(22, 86, 72, 0.80)',
     tintDeep: 'rgba(12, 50, 42, 0.94)',
   },
+  {
+    tint: 'rgba(38, 70, 118, 0.82)',
+    tintDeep: 'rgba(18, 38, 72, 0.95)',
+  },
 ];
 
 function PaperclipSVG() {
@@ -158,7 +162,7 @@ function FrostedFolioCard({ item, theme, copy, isHidden, onOpen }) {
       </button>
 
       <div className="book-caption">
-        <p className="book-caption-text">{item.summary}</p>
+        {item.summary && <p className="book-caption-text">{item.summary}</p>}
         <div className="book-caption-actions">
           <button
             type="button"
@@ -170,14 +174,16 @@ function FrostedFolioCard({ item, theme, copy, isHidden, onOpen }) {
           >
             {copy.openNotes} +
           </button>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="work-row-action"
-          >
-            {item.linkLabel}
-          </a>
+          {item.url && item.linkLabel && (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="work-row-action"
+            >
+              {item.linkLabel}
+            </a>
+          )}
           {item.liveUrl && (
             <a
               href={item.liveUrl}
@@ -344,14 +350,16 @@ export default function WorkSection({ copy }) {
                     </div>
 
                     <div className="folio-open-links">
-                      <a
-                        href={activeItem.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="editorial-link"
-                      >
-                        {activeItem.linkLabel}
-                      </a>
+                      {activeItem.url && activeItem.linkLabel && (
+                        <a
+                          href={activeItem.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="editorial-link"
+                        >
+                          {activeItem.linkLabel}
+                        </a>
+                      )}
                       {activeItem.liveUrl && (
                         <a
                           href={activeItem.liveUrl}
@@ -372,28 +380,30 @@ export default function WorkSection({ copy }) {
                         key={imgSrc}
                         type="button"
                         className="folio-polaroid"
-                        initial={{ opacity: 0, y: 28, scale: 0.9, rotate: 0 }}
-                        animate={{ opacity: 1, y: 0, scale: 1, rotate: i === 0 ? -1.6 : 1.6 }}
-                        whileHover={{ y: -6, rotate: 0, scale: 1.02 }}
+                        initial={{ opacity: 0, y: 24, scale: 0.92, rotate: 0 }}
+                        animate={{ opacity: 1, y: 0, scale: 1, rotate: i % 2 === 0 ? -1.2 : 1.2 }}
+                        whileHover={{ y: -5, rotate: 0, scale: 1.02 }}
                         transition={{
                           type: 'spring',
                           stiffness: 220,
                           damping: 22,
-                          delay: 0.34 + i * 0.1,
+                          delay: 0.28 + i * 0.08,
                         }}
                         onClick={() => setLightboxSrc(imgSrc)}
                         title={copy.zoomHint}
-                        aria-label={`${activeItem.title} — ${copy.zoomHint}`}
+                        aria-label={`${activeItem.imageLabels?.[i] || activeItem.title} — ${copy.zoomHint}`}
                       >
                         <div className="folio-polaroid-well">
                           <img
                             src={imgSrc}
-                            alt={`${activeItem.title} ${i + 1}`}
-                            className="folio-polaroid-img"
+                            alt={activeItem.imageLabels?.[i] || `${activeItem.title} ${i + 1}`}
+                            className={`folio-polaroid-img ${!activeItem.caseStudy ? 'folio-polaroid-img--contain' : ''}`}
                           />
                         </div>
                         <div className="folio-polaroid-foot">
-                          <span className="folio-polaroid-name">{activeItem.title}</span>
+                          <span className="folio-polaroid-name">
+                            {activeItem.imageLabels?.[i] || activeItem.title}
+                          </span>
                           <span className="folio-polaroid-num" lang="en">
                             {copy.viewPrefix} 0{i + 1}
                           </span>
@@ -402,32 +412,34 @@ export default function WorkSection({ copy }) {
                     ))}
                   </div>
 
-                  {/* Mini case study */}
-                  <motion.div
-                    className="folio-case-grid"
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: 0.44 }}
-                  >
-                    <div className="book-case-block">
-                      <h4 className="book-case-heading">{copy.sectionLabels.problem}</h4>
-                      <p className="book-case-text">{activeItem.caseStudy.problem}</p>
-                    </div>
+                  {/* Mini case study (only rendered for projects that include case study text) */}
+                  {activeItem.caseStudy && (
+                    <motion.div
+                      className="folio-case-grid"
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: 0.4 }}
+                    >
+                      <div className="book-case-block">
+                        <h4 className="book-case-heading">{copy.sectionLabels.problem}</h4>
+                        <p className="book-case-text">{activeItem.caseStudy.problem}</p>
+                      </div>
 
-                    <div className="book-case-block">
-                      <h4 className="book-case-heading">{copy.sectionLabels.approach}</h4>
-                      <p className="book-case-text">{activeItem.caseStudy.approach}</p>
-                    </div>
+                      <div className="book-case-block">
+                        <h4 className="book-case-heading">{copy.sectionLabels.approach}</h4>
+                        <p className="book-case-text">{activeItem.caseStudy.approach}</p>
+                      </div>
 
-                    <div className="book-case-block folio-case-full">
-                      <h4 className="book-case-heading">{copy.sectionLabels.highlights}</h4>
-                      <ul className="book-highlights-list">
-                        {activeItem.caseStudy.highlights.map((pt, i) => (
-                          <li key={i}>{pt}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </motion.div>
+                      <div className="book-case-block folio-case-full">
+                        <h4 className="book-case-heading">{copy.sectionLabels.highlights}</h4>
+                        <ul className="book-highlights-list">
+                          {activeItem.caseStudy.highlights.map((pt, i) => (
+                            <li key={i}>{pt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  )}
 
                   {/* Binder clip physically unclips from right edge down to bottom-right */}
                   <motion.div
