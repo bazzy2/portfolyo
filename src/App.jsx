@@ -106,7 +106,7 @@ export default function App() {
         <AboutSection copy={copy.about} />
         <OutsideSection copy={copy.outside} />
         <BlogSection copy={copy.blog} lang={lang} />
-        <VenomContact copy={copy.contact} theme={theme} />
+        <VenomContact copy={copy.contact} theme={theme} lang={lang} />
       </main>
 
       <Footer copy={copy.footer} />

@@ -1599,6 +1599,67 @@ button {
   pointer-events: none;
 }
 
+.venom-follower-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 880;
+}
+
+.venom-follower-hitbox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 881;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.venom-follower-bubble {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 882;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--band-dark);
+  color: var(--band-dark-ink);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  font-family: var(--font-main);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.24s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.venom-follower-bubble.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.venom-follower-bubble:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .venom-follower-bubble:hover {
+  color: #121d27;
+}
+
 .venom-btn {
   position: relative;
   z-index: 4;
@@ -1782,6 +1843,10 @@ button {
   padding: 32px 0 40px;
   font-size: 13px;
   color: var(--band-dark-muted);
+}
+
+.site-footer .brand-wordmark {
+  color: var(--band-dark-ink);
 }
 
 .site-footer a,
@@ -2077,6 +2142,35 @@ button {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.header-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.header-pill:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .header-pill:hover {
+  color: #121d27;
 }
 
 .admin-main {
