@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SITE_CONFIG } from '../data/content';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import VenomFollower from './VenomFollower';
 
 const MAX_BLOBS = 14;
 const MAX_STRANDS = 12;
@@ -189,8 +188,6 @@ export default function VenomContact({ copy, theme, lang = 'tr' }) {
   const drawerRef = useRef(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [followerActive, setFollowerActive] = useState(false);
-  const [followerOrigin, setFollowerOrigin] = useState(null);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -578,13 +575,6 @@ export default function VenomContact({ copy, theme, lang = 'tr' }) {
             ref={btnRef}
             type="button"
             className="venom-btn"
-            onMouseEnter={() => {
-              if (!followerActive && btnRef.current) {
-                const r = btnRef.current.getBoundingClientRect();
-                setFollowerOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-                setFollowerActive(true);
-              }
-            }}
             onClick={handleButtonClick}
             aria-expanded={drawerOpen}
           >
@@ -723,20 +713,6 @@ export default function VenomContact({ copy, theme, lang = 'tr' }) {
           </div>
         )}
       </div>
-
-      <VenomFollower
-        active={followerActive}
-        origin={followerOrigin}
-        lang={lang}
-        drawerOpen={drawerOpen}
-        onCatch={() => {
-          setDrawerOpen(true);
-          const contactEl = document.getElementById('contact');
-          if (contactEl) {
-            contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }}
-      />
     </section>
   );
 }

@@ -79,7 +79,7 @@ function FrostedFolioCard({ item, theme, copy, isHidden, onOpen }) {
   };
 
   return (
-    <div className="folio-pedestal">
+    <div className="folio-pedestal" data-project-id={item.id}>
       <button
         type="button"
         className="folio-stage-btn"
@@ -262,6 +262,7 @@ export default function WorkSection({ copy }) {
         {activeItem && activeTheme && openState && (
           <motion.div
             className="folio-modal-backdrop folio-modal-backdrop--open"
+            data-project-id={activeItem.id}
             role="dialog"
             aria-modal="true"
             aria-label={activeItem.title}

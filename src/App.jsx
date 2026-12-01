@@ -12,6 +12,7 @@ import AdminPanel from './components/AdminPanel';
 import VenomContact from './components/VenomContact';
 import Footer from './components/Footer';
 import SectionRail from './components/SectionRail';
+import VenomFollower from './components/VenomFollower';
 
 export default function App() {
   const [lang, setLang] = useState('tr');
@@ -112,6 +113,16 @@ export default function App() {
       <Footer copy={copy.footer} />
 
       <SectionRail items={copy.nav.railItems} backToTopLabel={copy.nav.backToTop} />
+
+      <VenomFollower
+        lang={lang}
+        onCatch={() => {
+          const contactEl = document.getElementById('contact');
+          if (contactEl) {
+            contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }}
+      />
     </>
   );
 }

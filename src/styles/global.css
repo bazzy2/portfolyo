@@ -1603,7 +1603,7 @@ button {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 880;
+  z-index: 1910;
 }
 
 .venom-follower-hitbox {
@@ -1617,7 +1617,7 @@ button {
   border: none;
   padding: 0;
   cursor: pointer;
-  z-index: 881;
+  z-index: 1911;
   pointer-events: auto;
   will-change: transform;
 }
@@ -1626,18 +1626,20 @@ button {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 882;
-  padding: 7px 14px;
-  border-radius: 999px;
+  z-index: 1912;
+  max-width: min(320px, calc(100vw - 28px));
+  padding: 8px 14px;
+  border-radius: 14px;
   background: var(--band-dark);
   color: var(--band-dark-ink);
   border: 1px solid var(--rule-strong);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
   font-family: var(--font-main);
   font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.25;
-  white-space: nowrap;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;

@@ -22,7 +22,7 @@ export default function AboutSection({ copy }) {
 
           <div className="about-ledger-right">
             {copy.rows.map((row) => (
-              <div className="about-ledger-row" key={row.num}>
+              <div className="about-ledger-row" key={row.num} data-about-row={row.num}>
                 <span className="mono-label about-row-num" lang="en">
                   {row.num}
                 </span>
