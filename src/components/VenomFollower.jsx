@@ -133,10 +133,34 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
   const [chatMessages, setChatMessages] = useState(() => [
     { role: 'model', text: (COPY[lang] || COPY.tr).chatWelcome },
   ]);
+  const [displayedReply, setDisplayedReply] = useState(() => (COPY[lang] || COPY.tr).chatWelcome);
+  const typingTimerRef = useRef(null);
   const hideTimerRef = useRef(null);
   const langRef = useRef(lang);
   const chatOpenRef = useRef(false);
   const introDoneRef = useRef(false);
+
+  const revealReplySmoothly = (fullText) => {
+    if (typingTimerRef.current) clearInterval(typingTimerRef.current);
+    let idx = 0;
+    setDisplayedReply('');
+    typingTimerRef.current = setInterval(() => {
+      idx += 2;
+      if (idx >= fullText.length) {
+        setDisplayedReply(fullText);
+        clearInterval(typingTimerRef.current);
+        typingTimerRef.current = null;
+      } else {
+        setDisplayedReply(fullText.slice(0, idx));
+      }
+    }, 18);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (typingTimerRef.current) clearInterval(typingTimerRef.current);
+    };
+  }, []);
 
   const openChatNextToAsol = () => {
     const w = window.innerWidth;
@@ -145,7 +169,6 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     const boxH = 190;
     const { x, y } = posRef.current;
 
-    // Place right next to Asol: to the right if room, otherwise to the left
     const fitsRight = x + 36 + boxW < w - 16;
     const left = fitsRight
       ? Math.max(16, x + 34)
@@ -176,11 +199,14 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     if (!introDoneRef.current) {
       setBubbleText((COPY[lang] || COPY.tr).intro);
     }
-    setChatMessages((prev) =>
-      prev.length === 1 && prev[0].role === 'model'
-        ? [{ role: 'model', text: (COPY[lang] || COPY.tr).chatWelcome }]
-        : prev
-    );
+    setChatMessages((prev) => {
+      if (prev.length === 1 && prev[0].role === 'model') {
+        const welcome = (COPY[lang] || COPY.tr).chatWelcome;
+        setDisplayedReply(welcome);
+        return [{ role: 'model', text: welcome }];
+      }
+      return prev;
+    });
   }, [lang]);
 
   const sendToAsol = async (textToSend) => {
@@ -191,6 +217,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     setChatMessages(nextHistory);
     setChatInput('');
     setChatSending(true);
+    if (typingTimerRef.current) clearInterval(typingTimerRef.current);
 
     try {
       const res = await fetch(ASOL_API_URL, {
@@ -204,31 +231,24 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
       const data = await res.json().catch(() => ({}));
       if (data?.reply) {
         setChatMessages((prev) => [...prev, { role: 'model', text: data.reply }]);
+        revealReplySmoothly(data.reply);
       } else if (res.status === 503) {
-        setChatMessages((prev) => [
-          ...prev,
-          {
-            role: 'model',
-            text:
-              lang === 'tr'
-                ? 'API anahtarı henüz bağlanmadı. Şimdilik iletişim formundan Barış’a ulaşabilirsin.'
-                : 'API key is not connected yet. You can reach Barış via the contact form.',
-          },
-        ]);
+        const msg =
+          lang === 'tr'
+            ? 'API anahtarı henüz bağlanmadı. İletişim formundan Barış’a ulaşabilirsin.'
+            : 'API key is not connected yet. You can reach Barış via the contact form.';
+        setChatMessages((prev) => [...prev, { role: 'model', text: msg }]);
+        revealReplySmoothly(msg);
       } else {
         throw new Error('Request failed');
       }
     } catch {
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          role: 'model',
-          text:
-            lang === 'tr'
-              ? 'Bağlantı kurulamadı. İstersen doğrudan iletişim formundan yazabilirsin.'
-              : 'Could not connect right now. Feel free to use the contact form directly.',
-        },
-      ]);
+      const msg =
+        lang === 'tr'
+          ? 'Bağlantı kurulamadı. İstersen doğrudan iletişim formundan yazabilirsin.'
+          : 'Could not connect right now. Feel free to use the contact form directly.';
+      setChatMessages((prev) => [...prev, { role: 'model', text: msg }]);
+      revealReplySmoothly(msg);
     } finally {
       setChatSending(false);
     }
@@ -272,22 +292,23 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     resize();
     window.addEventListener('resize', resize);
 
-    // Spawn gracefully on upper-right side of Hero
-    const startX = Math.max(120, w - 130);
-    const startY = 148;
+    // Asol lives in DOCUMENT coordinates (docX, docY) so fast scrolling leaves it behind off-screen
+    // and it glides back smoothly at its own natural pace instead of being glued to the viewport!
+    const startDocX = Math.max(120, w - 130);
+    const startDocY = window.scrollY + 148;
 
-    let mouseX = startX;
-    let mouseY = startY;
+    let mouseClientX = startDocX;
+    let mouseClientY = 148;
     let hasMovedMouse = false;
     let lastMoveTime = performance.now();
     const spawnTime = performance.now();
 
-    let x = startX;
-    let y = startY;
+    let docX = startDocX;
+    let docY = startDocY;
     let vx = 0;
     let vy = 0;
-    let bubbleX = startX;
-    let bubbleY = startY - 64;
+    let bubbleX = startDocX;
+    let bubbleY = 84;
     let scaleIn = 0.05;
 
     // Idle eye blink & glance state
@@ -296,9 +317,10 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     let idleGlanceAngle = 0;
     let nextGlanceAt = performance.now() + 3000;
 
+    // Trail stored in document coordinates so scrolling naturally stretches the trail
     const trail = Array.from({ length: 6 }, (_, i) => ({
-      x: startX,
-      y: startY,
+      x: startDocX,
+      y: startDocY,
       r: 13 - i * 1.7,
     }));
 
@@ -343,8 +365,8 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
     };
 
     const onPointerMove = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
+      mouseClientX = e.clientX;
+      mouseClientY = e.clientY;
       hasMovedMouse = true;
       lastMoveTime = performance.now();
       updateContextFromTarget(e.target);
@@ -388,67 +410,94 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         nextGlanceAt = now + 1800 + Math.random() * 1800;
       }
 
-      const dx = mouseX - x;
-      const dy = mouseY - y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const cursorAngle = Math.atan2(dy, dx);
+      // Document-space target (mouse position in page coordinates)
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+      const targetMouseDocX = hasMovedMouse ? mouseClientX + scrollX : Math.max(120, w - 130);
+      const targetMouseDocY = hasMovedMouse ? mouseClientY + scrollY : scrollY + 148;
+
+      const dxDoc = targetMouseDocX - docX;
+      const dyDoc = targetMouseDocY - docY;
+      const dist = Math.hypot(dxDoc, dyDoc) || 1;
+      const cursorAngle = Math.atan2(dyDoc, dxDoc);
       const lookAngle = isIdle ? idleGlanceAngle : cursorAngle;
 
-      const STALK_DIST = 118;
-      let targetX = x;
-      let targetY = y;
+      const STALK_DIST = 132;
+      let goalDocX = docX;
+      let goalDocY = docY;
 
       if (chatOpenRef.current) {
-        // Stay parked right next to the chat box while user is typing/reading
-        targetX = x;
-        targetY = y;
+        // Stay parked right where it is while chat box is open
+        goalDocX = docX;
+        goalDocY = docY;
       } else if (!hasMovedMouse) {
-        targetX = Math.max(120, w - 130);
-        targetY = 148;
-      } else if (dist > STALK_DIST + 14) {
-        // Glide calmly toward the stalking radius, then stop cleanly inside the deadzone
-        targetX = mouseX - Math.cos(cursorAngle) * STALK_DIST;
-        targetY = mouseY - Math.sin(cursorAngle) * STALK_DIST;
+        goalDocX = Math.max(120, w - 130);
+        goalDocY = scrollY + 148;
+      } else if (dist > STALK_DIST + 22) {
+        // Leisurely glide toward a comfortable spot beside the cursor (with gentle horizontal curve)
+        goalDocX = targetMouseDocX - Math.cos(cursorAngle) * STALK_DIST;
+        goalDocY = targetMouseDocY - Math.sin(cursorAngle) * STALK_DIST;
       }
 
-      // Calm, weighted physics (no jittering, no pendulum swinging)
-      vx = (vx + (targetX - x) * 0.026) * 0.84;
-      vy = (vy + (targetY - y) * 0.026) * 0.84;
-      if (Math.abs(vx) < 0.03) vx = 0;
-      if (Math.abs(vy) < 0.03) vy = 0;
-      x += vx;
-      y += vy;
+      // Ultra-smooth fluid steering with capped max speed so fast scrolls naturally leave Asol behind!
+      const steerX = (goalDocX - docX) * 0.014;
+      const steerY = (goalDocY - docY) * 0.014;
+      // Add subtle organic curve perpendicular to travel when catching up from afar
+      const curveFactor = dist > 240 ? Math.sin(t * 2.2) * 0.22 : 0;
+      vx = (vx + steerX - steerY * curveFactor) * 0.89;
+      vy = (vy + steerY + steerX * curveFactor) * 0.89;
 
-      x = Math.max(28, Math.min(w - 28, x));
-      y = Math.max(28, Math.min(h - 28, y));
+      const MAX_SPEED = 7.2;
+      const curSpd = Math.hypot(vx, vy);
+      if (curSpd > MAX_SPEED) {
+        vx = (vx / curSpd) * MAX_SPEED;
+        vy = (vy / curSpd) * MAX_SPEED;
+      }
+      if (curSpd < 0.04 && dist <= STALK_DIST + 26) {
+        vx *= 0.7;
+        vy *= 0.7;
+      }
+
+      docX += vx;
+      docY += vy;
+
+      // Clamp horizontally to viewport width, NEVER vertically — so Asol can naturally drift off-screen on fast scroll!
+      docX = Math.max(28, Math.min(w - 28, docX));
+
+      // Project document coordinates to current viewport screen coordinates
+      const x = docX - scrollX;
+      const y = docY - scrollY;
       posRef.current = { x, y };
 
-      // Subtle vertical breathing ONLY on the drawn body (never shakes the speech bubble!)
-      const breathBobY = Math.sin(t * 1.45) * 2.0;
+      const isOnScreen = y > -90 && y < h + 90;
+
+      // Subtle vertical breathing ONLY on the drawn body
+      const breathBobY = Math.sin(t * 1.45) * 1.8;
       const drawX = x;
       const drawY = y + breathBobY;
 
-      let prevX = drawX;
-      let prevY = drawY;
+      // Update trail in document space
+      let prevDocX = docX;
+      let prevDocY = docY + breathBobY;
       for (let i = 0; i < trail.length; i++) {
         const p = trail[i];
-        p.x += (prevX - p.x) * (0.24 - i * 0.02);
-        p.y += (prevY - p.y) * (0.24 - i * 0.02);
-        prevX = p.x;
-        prevY = p.y;
+        p.x += (prevDocX - p.x) * (0.22 - i * 0.02);
+        p.y += (prevDocY - p.y) * (0.22 - i * 0.02);
+        prevDocX = p.x;
+        prevDocY = p.y;
       }
 
       if (orbBtnRef.current) {
         orbBtnRef.current.style.transform = `translate3d(${drawX - 22}px, ${drawY - 22}px, 0) scale(${scaleIn.toFixed(
           3
         )})`;
+        orbBtnRef.current.style.pointerEvents = isOnScreen ? 'auto' : 'none';
       }
       if (bubbleRef.current) {
         const bw = bubbleRef.current.offsetWidth || 240;
         const bh = bubbleRef.current.offsetHeight || 38;
         const desiredBx = Math.max(14, Math.min(w - bw - 14, x - bw / 2));
         const desiredBy = y < bh + 46 ? y + 34 : y - bh - 32;
-        // Smooth, rock-steady bubble anchor with deadzone so text stays completely still & readable
         const bdx = desiredBx - bubbleX;
         const bdy = desiredBy - bubbleY;
         if (Math.hypot(bdx, bdy) > 1.5) {
@@ -458,9 +507,14 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         bubbleRef.current.style.transform = `translate3d(${Math.round(bubbleX)}px, ${Math.round(
           bubbleY
         )}px, 0)`;
+        bubbleRef.current.style.visibility = isOnScreen ? 'visible' : 'hidden';
       }
 
       ctx.clearRect(0, 0, w, h);
+      if (!isOnScreen) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
 
       const speed = Math.hypot(vx, vy);
       const breathe = 1 + Math.sin(t * 1.6) * 0.03;
@@ -544,7 +598,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
       }
       ctx.restore();
 
-      // 4. Trailing liquid goo droplets (only visible while actually moving)
+      // 4. Trailing liquid goo droplets (projected from document space)
       if (speed > 0.35) {
         ctx.save();
         ctx.fillStyle = '#0b0c10';
@@ -552,7 +606,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
           const p = trail[i];
           const r = Math.max(1.5, p.r * scaleIn * Math.min(1, speed * 0.45));
           ctx.beginPath();
-          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.arc(p.x - scrollX, p.y - scrollY, r, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -637,8 +691,6 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
   }, []);
 
   const d = COPY[lang] || COPY.tr;
-  const latestBotMsg =
-    [...chatMessages].reverse().find((m) => m.role === 'model')?.text || d.chatWelcome;
 
   return (
     <>
@@ -670,7 +722,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
           aria-label="Asol"
         >
           <div className="asol-float-reply">
-            <p className="asol-float-text">{chatSending ? '...' : latestBotMsg}</p>
+            <p className="asol-float-text">{chatSending ? '...' : displayedReply}</p>
             <button
               type="button"
               className="asol-float-close"
