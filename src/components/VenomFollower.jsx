@@ -25,13 +25,9 @@ const COPY = {
     outside: 'ASELSAN Ankara teknik gezisinden kareler.',
     blog: '8 Şubat – 4 Haziran arası staj notları.',
     footer: 'Sayfanın sonu. Sorun varsa bana tıkla.',
-    chatTitle: 'Asol',
-    chatSub: 'Barış’ın portfolyo asistanı',
-    chatWelcome: 'Ben Asol. Barış, projeleri, staj durumu veya iletişim hakkında sorabilirsin.',
-    chatPlaceholder: 'Barış hakkında bir şey sor...',
-    chatSend: 'Gönder',
-    chatQuick: ['Staj durumu?', 'Projelerini anlat', 'Nasıl ulaşırım?'],
-    chatGoContact: 'İletişim formu ↓',
+    chatWelcome: 'Nasıl yardımcı olabilirim?',
+    chatPlaceholder: 'Bir şey yaz...',
+    chatSend: '→',
   },
   en: {
     intro: 'I’m Asol. Click to chat.',
@@ -55,13 +51,9 @@ const COPY = {
     outside: 'Shots from the ASELSAN Ankara technical trip.',
     blog: 'Internship notes (Feb 8 – Jun 4).',
     footer: 'End of the page. Click me if you have a question.',
-    chatTitle: 'Asol',
-    chatSub: 'Barış’s portfolio assistant',
-    chatWelcome: 'I’m Asol. Ask me about Barış, his projects, internship dates, or contact info.',
-    chatPlaceholder: 'Ask something about Barış...',
-    chatSend: 'Send',
-    chatQuick: ['Internship?', 'Tell me about projects', 'Contact info'],
-    chatGoContact: 'Contact form ↓',
+    chatWelcome: 'How can I help?',
+    chatPlaceholder: 'Type something...',
+    chatSend: '→',
   },
 };
 
@@ -130,9 +122,12 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
   const canvasRef = useRef(null);
   const orbBtnRef = useRef(null);
   const bubbleRef = useRef(null);
-  const chatEndRef = useRef(null);
+  const chatBoxRef = useRef(null);
+  const chatInputRef = useRef(null);
+  const posRef = useRef({ x: 300, y: 150 });
   const [bubbleText, setBubbleText] = useState(() => (COPY[lang] || COPY.tr).intro);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatAnchor, setChatAnchor] = useState({ left: 100, top: 100 });
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
   const [chatMessages, setChatMessages] = useState(() => [
@@ -143,20 +138,49 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
   const chatOpenRef = useRef(false);
   const introDoneRef = useRef(false);
 
+  const openChatNextToAsol = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const boxW = Math.min(310, w - 32);
+    const boxH = 190;
+    const { x, y } = posRef.current;
+
+    // Place right next to Asol: to the right if room, otherwise to the left
+    const fitsRight = x + 36 + boxW < w - 16;
+    const left = fitsRight
+      ? Math.max(16, x + 34)
+      : Math.max(16, Math.min(w - boxW - 16, x - boxW - 34));
+    const top = Math.max(76, Math.min(h - boxH - 20, y - 48));
+
+    setChatAnchor({ left: Math.round(left), top: Math.round(top) });
+    setChatOpen(true);
+    setTimeout(() => chatInputRef.current?.focus(), 40);
+  };
+
   useEffect(() => {
     chatOpenRef.current = chatOpen;
     if (chatOpen) setBubbleText('');
   }, [chatOpen]);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatMessages, chatOpen]);
+    if (!chatOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setChatOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [chatOpen]);
 
   useEffect(() => {
     langRef.current = lang;
     if (!introDoneRef.current) {
       setBubbleText((COPY[lang] || COPY.tr).intro);
     }
+    setChatMessages((prev) =>
+      prev.length === 1 && prev[0].role === 'model'
+        ? [{ role: 'model', text: (COPY[lang] || COPY.tr).chatWelcome }]
+        : prev
+    );
   }, [lang]);
 
   const sendToAsol = async (textToSend) => {
@@ -290,7 +314,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         typeof target.closest === 'function' &&
         (target.closest('.venom-follower-bubble') ||
           target.closest('.venom-follower-hitbox') ||
-          target.closest('.asol-chat-panel'))
+          target.closest('.asol-float-box'))
       ) {
         return;
       }
@@ -374,7 +398,11 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
       let targetX = x;
       let targetY = y;
 
-      if (!hasMovedMouse) {
+      if (chatOpenRef.current) {
+        // Stay parked right next to the chat box while user is typing/reading
+        targetX = x;
+        targetY = y;
+      } else if (!hasMovedMouse) {
         targetX = Math.max(120, w - 130);
         targetY = 148;
       } else if (dist > STALK_DIST + 14) {
@@ -393,6 +421,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
 
       x = Math.max(28, Math.min(w - 28, x));
       y = Math.max(28, Math.min(h - 28, y));
+      posRef.current = { x, y };
 
       // Subtle vertical breathing ONLY on the drawn body (never shakes the speech bubble!)
       const breathBobY = Math.sin(t * 1.45) * 2.0;
@@ -608,6 +637,8 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
   }, []);
 
   const d = COPY[lang] || COPY.tr;
+  const latestBotMsg =
+    [...chatMessages].reverse().find((m) => m.role === 'model')?.text || d.chatWelcome;
 
   return (
     <>
@@ -616,7 +647,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         ref={bubbleRef}
         type="button"
         className={`venom-follower-bubble ${bubbleText && !chatOpen ? 'is-visible' : ''}`}
-        onClick={() => setChatOpen(true)}
+        onClick={openChatNextToAsol}
         tabIndex={bubbleText && !chatOpen ? 0 : -1}
       >
         {bubbleText}
@@ -625,79 +656,42 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         ref={orbBtnRef}
         type="button"
         className="venom-follower-hitbox"
-        onClick={() => setChatOpen((o) => !o)}
+        onClick={() => (chatOpen ? setChatOpen(false) : openChatNextToAsol())}
         aria-label={d.intro}
         title={d.intro}
       />
 
       {chatOpen && (
-        <aside className="asol-chat-panel" role="dialog" aria-label="Asol Chat">
-          <div className="asol-chat-head">
-            <div>
-              <strong className="asol-chat-name">{d.chatTitle}</strong>
-              <span className="asol-chat-sub">{d.chatSub}</span>
-            </div>
-            <div className="asol-chat-head-actions">
-              <button
-                type="button"
-                className="asol-chat-link"
-                onClick={() => {
-                  setChatOpen(false);
-                  onCatch?.();
-                }}
-              >
-                {d.chatGoContact}
-              </button>
-              <button
-                type="button"
-                className="asol-chat-close"
-                onClick={() => setChatOpen(false)}
-                aria-label="Kapat"
-              >
-                ×
-              </button>
-            </div>
+        <div
+          ref={chatBoxRef}
+          className="asol-float-box"
+          style={{ left: `${chatAnchor.left}px`, top: `${chatAnchor.top}px` }}
+          role="dialog"
+          aria-label="Asol"
+        >
+          <div className="asol-float-reply">
+            <p className="asol-float-text">{chatSending ? '...' : latestBotMsg}</p>
+            <button
+              type="button"
+              className="asol-float-close"
+              onClick={() => setChatOpen(false)}
+              aria-label="Kapat"
+            >
+              ×
+            </button>
           </div>
-
-          <div className="asol-chat-body">
-            {chatMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`asol-msg ${m.role === 'user' ? 'asol-msg--user' : 'asol-msg--bot'}`}
-              >
-                {m.text}
-              </div>
-            ))}
-            {chatSending && <div className="asol-msg asol-msg--bot">...</div>}
-            <div ref={chatEndRef} />
-          </div>
-
-          {chatMessages.length <= 2 && (
-            <div className="asol-quick-row">
-              {d.chatQuick.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  className="asol-quick-chip"
-                  disabled={chatSending}
-                  onClick={() => sendToAsol(q)}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          )}
 
           <form
-            className="asol-chat-form"
+            className="asol-float-form"
             onSubmit={(e) => {
               e.preventDefault();
               sendToAsol(chatInput);
             }}
           >
             <input
+              ref={chatInputRef}
               type="text"
-              className="asol-chat-input"
+              className="asol-float-input"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder={d.chatPlaceholder}
@@ -706,13 +700,14 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
             />
             <button
               type="submit"
-              className="asol-chat-send"
+              className="asol-float-send"
               disabled={chatSending || !chatInput.trim()}
+              aria-label="Gönder"
             >
               {d.chatSend}
             </button>
           </form>
-        </aside>
+        </div>
       )}
     </>
   );
