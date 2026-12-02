@@ -13,9 +13,9 @@
   --bg-subtle: #f4f0e2;
   --surface: #ffffff;
   --ink: #182736;
-  --ink-muted: #465a6e;
-  --ink-subtle: #667c91;
-  --accent: #619dc6;
+  --ink-muted: #384c60;
+  --ink-subtle: #485e73;
+  --accent: #3d7aa6;
   --tobacco: #f4baa3;
   --mountain: #a6c8e2;
   --band-dark: #1d3549;
@@ -38,8 +38,8 @@
   --bg-subtle: #192836;
   --surface: #1e3040;
   --ink: #f4f0e2;
-  --ink-muted: #a6c8e2;
-  --ink-subtle: #7da5c4;
+  --ink-muted: #b6d4eb;
+  --ink-subtle: #96b9d4;
   --accent: #f4baa3;
   --tobacco: #f4baa3;
   --mountain: #619dc6;
@@ -1465,7 +1465,9 @@ button {
 .photo-stack-dot {
   font-family: var(--font-mono);
   font-size: 11px;
-  padding: 5px 8px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 6px 9px;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;

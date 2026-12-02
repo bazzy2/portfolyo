@@ -157,8 +157,11 @@ export default function PhotoStack({ items, zoomLabel, tabListLabel, onZoom }) {
                     <img
                       src={item.src}
                       alt={item.name}
+                      width={720}
+                      height={960}
                       className="photo-stack-img"
                       loading="lazy"
+                      decoding="async"
                       draggable={false}
                     />
                   </div>
@@ -186,13 +189,12 @@ export default function PhotoStack({ items, zoomLabel, tabListLabel, onZoom }) {
         </div>
 
         <div className="photo-stack-controls">
-          <div className="photo-stack-dots" role="tablist" aria-label={tabListLabel}>
+          <div className="photo-stack-dots" role="group" aria-label={tabListLabel}>
             {items.map((item, idx) => (
               <button
                 key={item.src}
                 type="button"
-                role="tab"
-                aria-selected={idx === topCardIndex}
+                aria-pressed={idx === topCardIndex}
                 className={`photo-stack-dot ${idx === topCardIndex ? 'is-active' : ''}`}
                 onClick={() => {
                   setIsGroupHovered(false);

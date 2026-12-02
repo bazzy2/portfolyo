@@ -73,13 +73,12 @@ export default function BlogSection({ copy, lang }) {
             <p className="blog-subtitle">{copy.subtitle}</p>
           </div>
 
-          <div className="blog-filters" role="tablist" aria-label={copy.filterAria}>
+          <div className="blog-filters" role="group" aria-label={copy.filterAria}>
             {['all', 'built', 'planning', 'notes'].map((cat) => (
               <button
                 key={cat}
                 type="button"
-                role="tab"
-                aria-selected={activeCategory === cat}
+                aria-pressed={activeCategory === cat}
                 className={`blog-filter-btn ${activeCategory === cat ? 'is-active' : ''}`}
                 onClick={() => setActiveCategory(cat)}
               >

@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "name": "Barış Kıymetli Portfolio",
+  "owner": {
+    "name": "Barış Kıymetli",
+    "role": "Web Designer & Frontend Developer",
+    "location": "Burdur, Turkey",
+    "education": {
+      "institution": "Mehmet Akif Ersoy Üniversitesi — Bucak Emin Gülmez Teknik Bilimler MYO",
+      "program": "Web Tasarımı ve Kodlama",
+      "gpa": "3.91 / 4.00"
+    },
+    "languages": ["Turkish (Native)", "English (B2/C1)"],
+    "availability": {
+      "internship": "February 8 – June 4 (software company, Frontend / UI-UX)",
+      "freelance": true
+    }
+  },
+  "contact": {
+    "email": "info@bariskiymetli.com",
+    "website": "https://bariskiymetli.com/",
+    "contact_url": "https://bariskiymetli.com/#contact",
+    "cv_pdf": "https://bariskiymetli.com/cv.pdf",
+    "github": "https://github.com/bazzy2",
+    "linkedin": "https://www.linkedin.com/in/bar%C4%B1%C5%9F-k%C4%B1ymetli-0aa7b9360/"
+  },
+  "skills": {
+    "design": ["Figma", "UI/UX Design", "Adobe Photoshop", "Adobe Illustrator", "Adobe XD", "Brand Identity"],
+    "development": ["HTML5", "CSS3", "Responsive Design", "JavaScript", "React", "jQuery"]
+  },
+  "projects": [
+    {
+      "id": "kbdmousepad",
+      "name": "KbdMousePad",
+      "summary": "1000Hz virtual Xbox 360 controller mapper using C# and Windows Raw Input.",
+      "url": "https://github.com/bazzy2/KbdMousePad"
+    },
+    {
+      "id": "yoresepeti",
+      "name": "YöreSepeti",
+      "summary": "13-screen component-driven mobile e-commerce UI/UX prototype in Figma.",
+      "url": "https://www.figma.com/design/YPOPdxatXZwH50N3vASzFX/Y%C3%B6reSepeti?node-id=0-1&t=n7nXabrP7RGmPssf-1"
+    },
+    {
+      "id": "terminal-valor",
+      "name": "Terminal Valor — In-Game Web Interfaces",
+      "summary": "Zero-dependency in-game desktop OS, draggable windows, and interactive terminal.",
+      "url": "https://github.com/EmirhanRadicus/Terminal-Valor-Klavye-Delikanl-s-"
+    }
+  ],
+  "machine_readable": {
+    "llms_txt": "https://bariskiymetli.com/llms.txt",
+    "llms_full_txt": "https://bariskiymetli.com/llms-full.txt",
+    "sitemap": "https://bariskiymetli.com/sitemap.xml",
+    "robots": "https://bariskiymetli.com/robots.txt"
+  }
+}

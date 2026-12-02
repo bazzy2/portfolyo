@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { CONTENT } from './data/content';
 import Header from './components/Header';
 import MenuOverlay from './components/MenuOverlay';
@@ -8,11 +8,12 @@ import WorkSection from './components/WorkSection';
 import AboutSection from './components/AboutSection';
 import OutsideSection from './components/OutsideSection';
 import BlogSection from './components/BlogSection';
-import AdminPanel from './components/AdminPanel';
 import VenomContact from './components/VenomContact';
 import Footer from './components/Footer';
 import SectionRail from './components/SectionRail';
-import VenomFollower from './components/VenomFollower';
+
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const VenomFollower = lazy(() => import('./components/VenomFollower'));
 
 export default function App() {
   const [lang, setLang] = useState('tr');
@@ -21,8 +22,22 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.hash === '#/admin' || window.location.pathname === '/admin'
   );
+  const [enableAsol, setEnableAsol] = useState(false);
 
   const copy = CONTENT[lang];
+
+  // Only load Asol companion bundle on desktop fine-pointer devices after initial paint
+  useEffect(() => {
+    if (isAdminRoute) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const id = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setEnableAsol(true), { timeout: 900 })
+      : setTimeout(() => setEnableAsol(true), 450);
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(id);
+      else clearTimeout(id);
+    };
+  }, [isAdminRoute]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -72,10 +87,12 @@ export default function App() {
 
   if (isAdminRoute) {
     return (
-      <AdminPanel
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-      />
+      <Suspense fallback={null}>
+        <AdminPanel
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        />
+      </Suspense>
     );
   }
 
@@ -114,15 +131,19 @@ export default function App() {
 
       <SectionRail items={copy.nav.railItems} backToTopLabel={copy.nav.backToTop} />
 
-      <VenomFollower
-        lang={lang}
-        onCatch={() => {
-          const contactEl = document.getElementById('contact');
-          if (contactEl) {
-            contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }}
-      />
+      {enableAsol && (
+        <Suspense fallback={null}>
+          <VenomFollower
+            lang={lang}
+            onCatch={() => {
+              const contactEl = document.getElementById('contact');
+              if (contactEl) {
+                contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

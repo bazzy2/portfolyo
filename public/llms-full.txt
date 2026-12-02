@@ -1,0 +1,69 @@
+# Barış Kıymetli — Complete Portfolio Profile (llms-full.txt)
+
+Canonical URL: https://bariskiymetli.com/
+Email: info@bariskiymetli.com
+Resume PDF: https://bariskiymetli.com/cv.pdf
+GitHub: https://github.com/bazzy2
+LinkedIn: https://www.linkedin.com/in/bar%C4%B1%C5%9F-k%C4%B1ymetli-0aa7b9360/
+Instagram: https://instagram.com/brkymetli
+Location: Burdur, Turkey
+
+---
+
+## Summary
+Barış Kıymetli is a Web Design & Coding student at Mehmet Akif Ersoy University (MAKÜ Bucak Emin Gülmez Technical Sciences Vocational School) with a **3.91 / 4.00 GPA**. He designs clear, functional web and mobile interfaces in Figma and implements them in clean, responsive, high-performance frontend code.
+
+## Internship & Freelance Availability
+- **Mandatory Internship Window:** February 8 – June 4 (seeking a software company for Frontend / UI-UX internship)
+- **Freelance:** Open for UI/UX design, responsive landing pages, and frontend development projects
+- **Languages:** Turkish (Native), English (B2/C1)
+
+---
+
+## Technical Skills
+- **Design & Prototyping:** Figma (component systems, auto-layout, interactive prototypes), Adobe Photoshop, Adobe Illustrator, Adobe XD, Brand Identity, Social Media Visuals
+- **Frontend Engineering:** HTML5, Modern CSS3, Responsive Web Design, JavaScript (ES6+), React, jQuery, Accessibility (WCAG), Web Performance Optimization
+
+---
+
+## Selected Projects & Case Studies
+
+### 1. KbdMousePad
+- **Type:** Desktop Utility (Keyboard & Mouse → Virtual Xbox 360 Controller)
+- **Repository:** https://github.com/bazzy2/KbdMousePad
+- **Problem:** PC gamers needed a low-latency virtual Xbox 360 controller mapper that preserves raw mouse precision without cluttered menus.
+- **Approach:** Designed a clean dark control panel featuring live left/right stick visualizers, instant F8 toggle, and FPS/TPS sensitivity presets.
+- **Key Technical Highlights:**
+  - 1000Hz low-latency mouse-to-right-stick translation via Windows Raw Input
+  - Independent X/Y sensitivity, ADS multiplier, anti-deadzone, and response curve tuning
+  - Instant in-game profile switching with cursor lock and leak prevention
+
+### 2. YöreSepeti
+- **Type:** Mobile E-Commerce UI/UX Design
+- **Prototype:** https://www.figma.com/design/YPOPdxatXZwH50N3vASzFX/Y%C3%B6reSepeti?node-id=0-1&t=n7nXabrP7RGmPssf-1
+- **Problem:** Regional food marketplaces often suffer from cluttered navigation and weak visual hierarchy, reducing user trust and checkout completion.
+- **Approach:** Crafted a thumb-friendly 13-screen mobile shopping flow from onboarding to checkout with clear product cards and clean categories.
+- **Key Technical Highlights:**
+  - Component-driven Figma design system with consistent typography and color tokens
+  - Interactive prototype spanning Home, Categories, Favorites, Cart, Coupons, and Checkout
+  - Complete end-to-end coverage including address management, payment methods, and support
+
+### 3. Terminal Valor — In-Game Web Interfaces
+- **Type:** In-Game Desktop OS & Mission UI
+- **Repository:** https://github.com/EmirhanRadicus/Terminal-Valor-Klavye-Delikanl-s-
+- **Problem:** The game required an authentic in-game desktop OS where players could run terminal commands, manage windows, and track missions without frame-rate drops.
+- **Approach:** Built a lightweight, high-contrast desktop environment with draggable windows, live taskbar state, command terminal, and Broker mission views.
+- **Key Technical Highlights:**
+  - Multi-window desktop manager with shortcuts and real-time taskbar indicators
+  - Interactive command-parsing terminal, mission tracker, and skill tree views
+  - Zero-dependency, lean DOM and CSS architecture engineered for smooth in-game FPS
+
+---
+
+## Field Notes & Activities
+- **ASELSAN Technical Trip (October 2026 — Ankara):** Visited the ASELSAN campus, Presidential National Library (Millet Kütüphanesi), and Anıtkabir with the university technical delegation.
+
+## How to Contact Barış Kıymetli
+- Direct Email: info@bariskiymetli.com
+- Contact Form: https://bariskiymetli.com/#contact
+- Resume (PDF): https://bariskiymetli.com/cv.pdf

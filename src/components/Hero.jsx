@@ -34,6 +34,10 @@ export default function Hero({ copy }) {
               <img
                 src="/images/hakkimda.webp"
                 alt={copy.portraitAlt}
+                width={600}
+                height={803}
+                decoding="async"
+                fetchPriority="high"
                 className="hero-portrait-img"
               />
             </div>

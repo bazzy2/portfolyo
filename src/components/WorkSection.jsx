@@ -132,8 +132,11 @@ function FrostedFolioCard({ item, theme, copy, isHidden, onOpen }) {
                 <img
                   src={item.images[0]}
                   alt={item.title}
+                  width={1200}
+                  height={900}
                   className="folio-cover-thumb-img"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
 
@@ -397,6 +400,9 @@ export default function WorkSection({ copy }) {
                           <img
                             src={imgSrc}
                             alt={activeItem.imageLabels?.[i] || `${activeItem.title} ${i + 1}`}
+                            width={1200}
+                            height={900}
+                            decoding="async"
                             className={`folio-polaroid-img ${!activeItem.caseStudy ? 'folio-polaroid-img--contain' : ''}`}
                           />
                         </div>

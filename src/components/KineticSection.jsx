@@ -139,7 +139,6 @@ export default function KineticSection({ copy }) {
                       lineRefs.current[lIdx] = el;
                     }}
                     className={`liminal-line ${lIdx === 1 ? 'liminal-line--muted' : ''}`}
-                    aria-label={line.phrase}
                   >
                     {line.words.map((meta) => (
                       <span
@@ -148,7 +147,6 @@ export default function KineticSection({ copy }) {
                           wordRefs.current[meta.idx] = el;
                         }}
                         className="liminal-word"
-                        aria-hidden="true"
                       >
                         {meta.word}
                       </span>

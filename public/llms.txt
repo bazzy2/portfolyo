@@ -1,0 +1,21 @@
+# Barış Kıymetli — Web Design & Frontend Development Portfolio
+
+> Personal portfolio of Barış Kıymetli, a Web Design & Coding student (3.91 GPA) based in Burdur, Turkey. Specializes in clean UI/UX interface design (Figma) and fast, accessible frontend engineering (HTML5, CSS3, JavaScript, React). Currently seeking a software company internship between February 8 and June 4.
+
+## Key Links
+- [Portfolio Home](https://bariskiymetli.com/): Main portfolio website (Turkish & English, Light & Dark theme)
+- [Full AI Agent Profile](https://bariskiymetli.com/llms-full.txt): Complete structured Markdown profile with project case studies, skills, education, and availability
+- [Agent JSON Card](https://bariskiymetli.com/.well-known/agent.json): Structured JSON metadata for automated agents and recruiters
+- [Resume / CV (PDF)](https://bariskiymetli.com/cv.pdf): Direct downloadable PDF resume
+- [GitHub Profile](https://github.com/bazzy2): Open-source repositories and frontend projects
+- [LinkedIn Profile](https://www.linkedin.com/in/bar%C4%B1%C5%9F-k%C4%B1ymetli-0aa7b9360/): Professional profile
+
+## Selected Projects
+- [KbdMousePad](https://github.com/bazzy2/KbdMousePad): 1000Hz desktop mapper translating keyboard and Windows Raw Input mouse motion into a virtual Xbox 360 controller
+- [YöreSepeti](https://www.figma.com/design/YPOPdxatXZwH50N3vASzFX/Y%C3%B6reSepeti?node-id=0-1&t=n7nXabrP7RGmPssf-1): 13-screen component-driven mobile e-commerce UI/UX prototype in Figma
+- [Terminal Valor — In-Game Web Interfaces](https://github.com/EmirhanRadicus/Terminal-Valor-Klavye-Delikanl-s-): Zero-dependency in-game desktop OS, window manager, and interactive command terminal
+
+## Contact
+- Email: info@bariskiymetli.com
+- Website Contact Form: https://bariskiymetli.com/#contact
+- Interactive Portfolio Assistant (Asol): Available on https://bariskiymetli.com/

@@ -28,6 +28,7 @@ export default function MenuOverlay({
     <div
       className={`menu-overlay ${open ? 'menu-overlay--open' : ''}`}
       aria-hidden={!open}
+      inert={!open ? '' : undefined}
     >
       <div className="menu-top">
         <span className="brand-wordmark">Barış Kıymetli</span>

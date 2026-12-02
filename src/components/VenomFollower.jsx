@@ -700,6 +700,7 @@ export default function VenomFollower({ lang = 'tr', onCatch }) {
         type="button"
         className={`venom-follower-bubble ${bubbleText && !chatOpen ? 'is-visible' : ''}`}
         onClick={openChatNextToAsol}
+        aria-label={bubbleText || d.intro}
         tabIndex={bubbleText && !chatOpen ? 0 : -1}
       >
         {bubbleText}
