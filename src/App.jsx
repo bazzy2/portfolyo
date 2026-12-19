@@ -13,7 +13,6 @@ import Footer from './components/Footer';
 import SectionRail from './components/SectionRail';
 
 const AdminPanel = lazy(() => import('./components/AdminPanel'));
-const VenomFollower = lazy(() => import('./components/VenomFollower'));
 
 export default function App() {
   const [lang, setLang] = useState('tr');
@@ -22,22 +21,8 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.hash === '#/admin' || window.location.pathname === '/admin'
   );
-  const [enableAsol, setEnableAsol] = useState(false);
 
   const copy = CONTENT[lang];
-
-  // Only load Asol companion bundle on desktop fine-pointer devices after initial paint
-  useEffect(() => {
-    if (isAdminRoute) return;
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    const id = window.requestIdleCallback
-      ? window.requestIdleCallback(() => setEnableAsol(true), { timeout: 900 })
-      : setTimeout(() => setEnableAsol(true), 450);
-    return () => {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(id);
-      else clearTimeout(id);
-    };
-  }, [isAdminRoute]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -130,20 +115,6 @@ export default function App() {
       <Footer copy={copy.footer} />
 
       <SectionRail items={copy.nav.railItems} backToTopLabel={copy.nav.backToTop} />
-
-      {enableAsol && (
-        <Suspense fallback={null}>
-          <VenomFollower
-            lang={lang}
-            onCatch={() => {
-              const contactEl = document.getElementById('contact');
-              if (contactEl) {
-                contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }}
-          />
-        </Suspense>
-      )}
     </>
   );
 }
