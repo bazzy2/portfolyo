@@ -158,7 +158,7 @@ export const CONTENT = {
           linkLabel: null,
           url: null,
           liveUrl: null,
-          embedDemoUrl: '/demos/tv-os/',
+          embedDemoUrl: '/demos/tv-os/index.html',
           summary:
             'Android TV (Android 14) için Kotlin ile sıfırdan geliştirilen minimalist sinematik launcher, organik ambiyans ses motoru ve sanal imleçli TV tarayıcısı.',
           caseStudy: {
@@ -443,7 +443,7 @@ export const CONTENT = {
           linkLabel: null,
           url: null,
           liveUrl: null,
-          embedDemoUrl: '/demos/tv-os/',
+          embedDemoUrl: '/demos/tv-os/index.html',
           summary:
             'A custom Kotlin Android TV launcher, organic ambient soundscape engine, and virtual-cursor TV browser built from scratch for Android 14.',
           caseStudy: {
