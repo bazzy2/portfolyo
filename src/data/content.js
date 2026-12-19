@@ -148,6 +148,30 @@ export const CONTENT = {
             ],
           },
         },
+        {
+          id: 'smart-tv-os',
+          index: '04',
+          title: 'Smart TV OS & Launcher',
+          subtitle: 'Android TV — tvOS / PS5 Arayüzü & Tarayıcı',
+          year: '2026',
+          images: ['/images/project-tvos-1.png', '/images/project-tvos-2.png'],
+          linkLabel: null,
+          url: null,
+          liveUrl: '/demos/tv-os/',
+          summary:
+            'Xiaomi TV Stick 4K (Android 14) için Kotlin ile sıfırdan geliştirilen sinematik tvOS/PS5 launcher, dinamik ses motoru ve sanal imleçli TV tarayıcısı.',
+          caseStudy: {
+            problem:
+              'Standart Android TV arayüzleri reklam ve öneri kalabalığıyla ağır çalışıyor; aile kullanımında Netflix ve YouTube geçişleri gereksiz adımlar gerektiriyordu.',
+            approach:
+              'Saf Apple TV (tvOS) sadeliğinde süper elips (squircle) 16:9 vektör kartlar, odaklanılan uygulamaya göre değişen ambient arka plan, PS5 esintili organik su-hava ses motoru ve tam siyah sinematik karşılama akışları tasarlandı.',
+            highlights: [
+              'Sıfırdan Kotlin ile yazılmış 60fps donanım hızlandırmalı Android TV launcher + sanal fare imleçli WebView tarayıcı',
+              'YouTube RSS üzerinden Shorts filtreli canlı yeni video takibi ve saat bazlı akıllı gece geçiş akışı',
+              'Gerçek zamanlı sentezlenen PS5 tarzı ambiyans & su-kayması geçiş sesleri ve interaktif web vitrin demosu',
+            ],
+          },
+        },
       ],
     },
     about: {
@@ -405,6 +429,30 @@ export const CONTENT = {
               'Multi-window desktop manager with shortcuts and real-time taskbar indicators',
               'Interactive command-parsing terminal, mission tracker, and skill tree views',
               'Zero-dependency, lean DOM and CSS architecture built for smooth in-game frame rates',
+            ],
+          },
+        },
+        {
+          id: 'smart-tv-os',
+          index: '04',
+          title: 'Smart TV OS & Launcher',
+          subtitle: 'Android TV — tvOS / PS5 Interface & Browser',
+          year: '2026',
+          images: ['/images/project-tvos-1.png', '/images/project-tvos-2.png'],
+          linkLabel: null,
+          url: null,
+          liveUrl: '/demos/tv-os/',
+          summary:
+            'A custom Kotlin Android TV launcher, PS5-inspired dynamic soundscape, and virtual-cursor TV browser built from scratch for Xiaomi TV Stick 4K.',
+          caseStudy: {
+            problem:
+              'Stock Android TV home screens are cluttered with ads and recommendations, slowing down everyday streaming and making Netflix-to-YouTube transitions tedious.',
+            approach:
+              'Designed a pure tvOS-inspired interface with superellipse (squircle) 16:9 vector cards, dynamic ambient backgrounds, PS5-style organic liquid audio cues, and cinematic full-black welcome flows.',
+            highlights: [
+              'Custom 60fps hardware-accelerated Kotlin Android TV launcher paired with a D-pad virtual-cursor WebView browser',
+              'Shorts-filtered live YouTube channel tracking via RSS with time-aware night transition flow',
+              'Real-time synthesized PS5-inspired ambient & liquid-glide sound engine plus live interactive web showcase',
             ],
           },
         },
