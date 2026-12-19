@@ -151,12 +151,12 @@ export const CONTENT = {
         {
           id: 'smart-tv-os',
           index: '04',
-          title: 'Barış TV OS',
-          subtitle: 'Android TV — Özel Sinematik Arayüz & Tarayıcı',
+          title: 'BareTV',
+          subtitle: 'Android TV — Özel Sinematik Arayüz & Alışkanlık Motoru',
           year: '2026',
           images: ['/images/project-tvos-1.svg'],
-          linkLabel: null,
-          url: null,
+          linkLabel: 'GitHub Repo ↗',
+          url: 'https://github.com/bazzy2/BareTV',
           liveUrl: null,
           embedDemoUrl: '/demos/tv-os/index.html',
           summary:
@@ -436,12 +436,12 @@ export const CONTENT = {
         {
           id: 'smart-tv-os',
           index: '04',
-          title: 'Barış TV OS',
-          subtitle: 'Android TV — Custom Cinematic UI & Browser',
+          title: 'BareTV',
+          subtitle: 'Android TV — Custom Cinematic UI & Habit Engine',
           year: '2026',
           images: ['/images/project-tvos-1.svg'],
-          linkLabel: null,
-          url: null,
+          linkLabel: 'GitHub Repo ↗',
+          url: 'https://github.com/bazzy2/BareTV',
           liveUrl: null,
           embedDemoUrl: '/demos/tv-os/index.html',
           summary:
