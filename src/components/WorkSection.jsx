@@ -376,47 +376,103 @@ export default function WorkSection({ copy }) {
                     </div>
                   </div>
 
-                  {/* Step 3: Polaroid screenshots fan into place as the cover opens */}
-                  <div className="folio-polaroids">
-                    {activeItem.images.map((imgSrc, i) => (
-                      <motion.button
-                        key={imgSrc}
-                        type="button"
-                        className="folio-polaroid"
-                        initial={{ opacity: 0, y: 24, scale: 0.92, rotate: 0 }}
-                        animate={{ opacity: 1, y: 0, scale: 1, rotate: i % 2 === 0 ? -1.2 : 1.2 }}
-                        whileHover={{ y: -5, rotate: 0, scale: 1.02 }}
-                        transition={{
-                          type: 'spring',
-                          stiffness: 220,
-                          damping: 22,
-                          delay: 0.28 + i * 0.08,
+                  {/* Embedded Live Interactive Demo directly inside the project file (if provided) */}
+                  {activeItem.embedDemoUrl ? (
+                    <motion.div
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: 0.25 }}
+                      style={{
+                        position: 'relative',
+                        width: '100%',
+                        aspectRatio: '16 / 9',
+                        borderRadius: '18px',
+                        overflow: 'hidden',
+                        background: '#000',
+                        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
+                        marginBottom: '22px',
+                      }}
+                    >
+                      <iframe
+                        id="embedded-project-demo"
+                        src={activeItem.embedDemoUrl}
+                        title={activeItem.title}
+                        allow="autoplay; fullscreen"
+                        allowFullScreen
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          border: 'none',
+                          display: 'block',
                         }}
-                        onClick={() => setLightboxSrc(imgSrc)}
-                        title={copy.zoomHint}
-                        aria-label={`${activeItem.imageLabels?.[i] || activeItem.title} — ${copy.zoomHint}`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = document.getElementById('embedded-project-demo');
+                          if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+                        }}
+                        style={{
+                          position: 'absolute',
+                          top: '12px',
+                          right: '12px',
+                          padding: '6px 14px',
+                          borderRadius: '999px',
+                          border: 'none',
+                          background: 'rgba(15, 17, 23, 0.78)',
+                          color: '#fff',
+                          fontSize: '12px',
+                          cursor: 'pointer',
+                          backdropFilter: 'blur(10px)',
+                          zIndex: 5,
+                        }}
                       >
-                        <div className="folio-polaroid-well">
-                          <img
-                            src={imgSrc}
-                            alt={activeItem.imageLabels?.[i] || `${activeItem.title} ${i + 1}`}
-                            width={1200}
-                            height={900}
-                            decoding="async"
-                            className={`folio-polaroid-img ${!activeItem.caseStudy ? 'folio-polaroid-img--contain' : ''}`}
-                          />
-                        </div>
-                        <div className="folio-polaroid-foot">
-                          <span className="folio-polaroid-name">
-                            {activeItem.imageLabels?.[i] || activeItem.title}
-                          </span>
-                          <span className="folio-polaroid-num" lang="en">
-                            {copy.viewPrefix} 0{i + 1}
-                          </span>
-                        </div>
-                      </motion.button>
-                    ))}
-                  </div>
+                        ⛶ Tam Ekran
+                      </button>
+                    </motion.div>
+                  ) : (
+                    /* Step 3: Polaroid screenshots fan into place as the cover opens */
+                    <div className="folio-polaroids">
+                      {activeItem.images.map((imgSrc, i) => (
+                        <motion.button
+                          key={imgSrc}
+                          type="button"
+                          className="folio-polaroid"
+                          initial={{ opacity: 0, y: 24, scale: 0.92, rotate: 0 }}
+                          animate={{ opacity: 1, y: 0, scale: 1, rotate: i % 2 === 0 ? -1.2 : 1.2 }}
+                          whileHover={{ y: -5, rotate: 0, scale: 1.02 }}
+                          transition={{
+                            type: 'spring',
+                            stiffness: 220,
+                            damping: 22,
+                            delay: 0.28 + i * 0.08,
+                          }}
+                          onClick={() => setLightboxSrc(imgSrc)}
+                          title={copy.zoomHint}
+                          aria-label={`${activeItem.imageLabels?.[i] || activeItem.title} — ${copy.zoomHint}`}
+                        >
+                          <div className="folio-polaroid-well">
+                            <img
+                              src={imgSrc}
+                              alt={activeItem.imageLabels?.[i] || `${activeItem.title} ${i + 1}`}
+                              width={1200}
+                              height={900}
+                              decoding="async"
+                              className={`folio-polaroid-img ${!activeItem.caseStudy ? 'folio-polaroid-img--contain' : ''}`}
+                            />
+                          </div>
+                          <div className="folio-polaroid-foot">
+                            <span className="folio-polaroid-name">
+                              {activeItem.imageLabels?.[i] || activeItem.title}
+                            </span>
+                            <span className="folio-polaroid-num" lang="en">
+                              {copy.viewPrefix} 0{i + 1}
+                            </span>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Mini case study (only rendered for projects that include case study text) */}
                   {activeItem.caseStudy && (

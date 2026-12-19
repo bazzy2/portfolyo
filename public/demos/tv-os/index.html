@@ -504,7 +504,7 @@
 </div>
 
 <script>
-// ==================== PS5 LIQUID SOUND ENGINE ====================
+// ==================== ORGANIC LIQUID SOUND ENGINE ====================
 const Sound = (() => {
   let ctx = null, padGain = null, padRunning = false, muted = false, spotifyRunning = false, spotifyTimer = null;
 
@@ -802,10 +802,22 @@ const APPS = [
 ];
 
 const VIDEOS = [
-  { title: "Kırgızistan'daki Türk Üniversitesi Beni Şaşırttı!", ch: 'Furkan Aras', time: '23 saat önce', watched: false, thumb: 'https://i.ytimg.com/vi/7wtfhZwyrcc/mqdefault.jpg' },
-  { title: 'CEZA ÜSTÜNE CEZA! ARTIK YETER!', ch: 'Nizamettin Akbaş', time: '4 gün önce', watched: false, thumb: 'https://i.ytimg.com/vi/LXb3EKWsInQ/mqdefault.jpg' },
-  { title: 'RESTORANLARIN UCUZ YEMEKLERİNİ DENEDİM', ch: 'Fırat Sobutay', time: '1 hafta önce', watched: false, thumb: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/mqdefault.jpg' },
-  { title: "ESKİŞEHİR'İN EN İYİ SOKAK LEZZETLERİ", ch: 'Hatay Sandık İçi', time: '1 hafta önce', watched: false, thumb: 'https://i.ytimg.com/vi/ScMzIvxBSi4/mqdefault.jpg' }
+  {
+    title: 'Gece Sürüşü · 4K Atmosfer', ch: 'Cinema Studio', time: '2 saat önce', watched: false,
+    thumb: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><defs><linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%231E1B4B'/><stop offset='55%' stop-color='%234C1D95'/><stop offset='100%' stop-color='%230F172A'/></linearGradient></defs><rect width='320' height='180' fill='url(%23g1)'/><circle cx='230' cy='62' r='44' fill='%23A78BFA' fill-opacity='0.28'/><path d='M0,148 Q105,96 210,128 T320,110 L320,180 L0,180 Z' fill='%230B1020' fill-opacity='0.78'/></svg>"
+  },
+  {
+    title: 'Minimalist Arayüz Tasarımı', ch: 'Design Lab', time: '6 saat önce', watched: false,
+    thumb: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><defs><linearGradient id='g2' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23064E3B'/><stop offset='55%' stop-color='%230F766E'/><stop offset='100%' stop-color='%23042F2E'/></linearGradient></defs><rect width='320' height='180' fill='url(%23g2)'/><circle cx='96' cy='58' r='48' fill='%235EEAD4' fill-opacity='0.25'/><path d='M0,140 Q130,86 240,132 T320,112 L320,180 L0,180 Z' fill='%23042422' fill-opacity='0.74'/></svg>"
+  },
+  {
+    title: 'Kuzey Işıkları — Belgesel', ch: 'Nordic Lens', time: '1 gün önce', watched: false,
+    thumb: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><defs><linearGradient id='g3' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%237C2D12'/><stop offset='55%' stop-color='%23C2410C'/><stop offset='100%' stop-color='%231C1917'/></linearGradient></defs><rect width='320' height='180' fill='url(%23g3)'/><circle cx='160' cy='76' r='44' fill='%23FDBA74' fill-opacity='0.34'/><path d='M0,144 L102,94 L198,134 L320,82 L320,180 L0,180 Z' fill='%23181412' fill-opacity='0.78'/></svg>"
+  },
+  {
+    title: 'Lo-Fi Akustik Canlı Oturum', ch: 'Sound Space', time: '3 gün önce', watched: false,
+    thumb: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><defs><linearGradient id='g4' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%231E3A8A'/><stop offset='55%' stop-color='%232563EB'/><stop offset='100%' stop-color='%230F172A'/></linearGradient></defs><rect width='320' height='180' fill='url(%23g4)'/><circle cx='242' cy='54' r='50' fill='%2393C5FD' fill-opacity='0.26'/><path d='M0,138 Q140,104 320,146 L320,180 L0,180 Z' fill='%230B1224' fill-opacity='0.76'/></svg>"
+  }
 ];
 
 // ==================== STATE ====================
@@ -995,7 +1007,7 @@ function startFlow2() {
 
   s2.classList.remove('visible'); s2.style.marginTop = '0px';
   emb.style.display = 'none'; emb.classList.remove('show');
-  msg.textContent = 'Son 24 saatte yeni video yayınlandı: Furkan Aras';
+  msg.textContent = 'Son 24 saatte yeni içerik yayınlandı: Cinema Studio, Design Lab';
   msg.classList.remove('show');
   nQ.style.display = 'block'; nQ.classList.remove('show');
   btns.classList.remove('show');
